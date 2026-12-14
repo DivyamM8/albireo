@@ -41,3 +41,23 @@ def is_freemail(domain: str) -> bool:
 @cache
 def _freemail() -> frozenset[str]:
     return frozenset(load_json("freemail.json")["domains"])
+
+
+def public_suffix(domain: str) -> str | None:
+    """``mail.example.co.uk`` → ``co.uk``; unknown top-level domains count as one label."""
+    d = normalize_domain(domain)
+    return _psl().publicsuffix(d) if d else None
+
+
+# Reserved for documentation and testing (RFC 2606); not in the Public Suffix List.
+RESERVED_TLDS = frozenset({"example", "test", "invalid", "localhost"})
+
+
+def has_known_suffix(domain: str) -> bool:
+    """True if the domain ends in a real public suffix (or a reserved test TLD)."""
+    d = normalize_domain(domain)
+    if not d:
+        return False
+    if d.rsplit(".", 1)[-1] in RESERVED_TLDS:
+        return True
+    return _psl().publicsuffix(d, accept_unknown=False) is not None

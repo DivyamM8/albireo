@@ -14,6 +14,11 @@ class Limits:
     max_mime_depth: int = 10
     max_received_hops: int = 100
     max_auth_results_per_header: int = 50
+    max_body_chars: int = 2_000_000
+    max_html_elements: int = 50_000
+    max_links: int = 1000
+    max_language_chars: int = 200_000
+    max_examples_per_signal: int = 10
 
 
 DEFAULT_LIMITS = Limits()

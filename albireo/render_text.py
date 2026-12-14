@@ -6,6 +6,8 @@ from typing import Any
 
 from albireo.text import defang_ip, safe_display, show
 
+LINKS_SHOWN = 25
+
 
 def _addr(a: dict[str, Any]) -> str:
     name = f'"{show(a["display_name"])}" ' if a["display_name"] else ""
@@ -90,6 +92,20 @@ def render(report: dict[str, Any]) -> str:
         w(f"  {p['path']:<6} {p['content_type']}{name}{size}")
     w("")
 
+    links = report["links"]
+    w(f"Links ({len(links)})")
+    for link in links[:LINKS_SHOWN]:
+        text = f'"{show(link["text"])}" ' if link["text"] else ""
+        wrapped = (
+            f"  (unwrapped from {', '.join(link['wrapped_by'])})" if link["wrapped_by"] else ""
+        )
+        w(f"  [{link['source']}] {text}-> {show(link['final_url'])}{wrapped}")
+        if flags := [f for f in link["flags"] if f != "wrapped"]:
+            w(f"      flags: {', '.join(flags)}")
+    if len(links) > LINKS_SHOWN:
+        w(f"  ... {len(links) - LINKS_SHOWN} more in the JSON report")
+    w("")
+
     signals = report["signals"]
     w(f"Signals ({len(signals)})")
     for s in signals:
@@ -98,7 +114,13 @@ def render(report: dict[str, Any]) -> str:
         for key, value in s["evidence"].items():
             if key in {"spf", "dkim", "dmarc"}:
                 continue  # already shown in the Authentication section
-            w(f"      {key}: {show(value)}")
+            if key == "examples":
+                for example in value:
+                    w("      - " + ", ".join(f"{k}: {show(v)}" for k, v in example.items() if v))
+            else:
+                w(f"      {key}: {show(value)}")
     w("")
+    if report["settings"]["org_domains"]:
+        w("Your organisation's domains: " + ", ".join(report["settings"]["org_domains"]))
     w("Verdict: not scored yet (scoring arrives in milestone M4).")
     return "\n".join(out) + "\n"

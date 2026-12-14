@@ -1,0 +1,29 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LLa01
+	for <reader@recipient.example>; Mon, 08 Jun 2026 08:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=paypa1.com; dkim=pass header.d=paypa1.com; dmarc=pass header.from=paypa1.com
+Received: from mail.paypa1.com (mail.paypa1.com [203.0.113.60])
+	by mx.recipient.example (Postfix) with ESMTPS id La01
+	for <reader@recipient.example>; Mon, 08 Jun 2026 08:00:05 +0000
+From: PayPal <service@paypa1.com>
+To: reader@recipient.example
+Subject: Action required: verify your account
+Date: Mon, 08 Jun 2026 08:00:01 +0000
+Message-ID: <l1@paypa1.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary"
+
+--alt-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Please verify your account within 24 hours.
+
+--alt-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>We noticed unusual activity. Please verify your account within 24 hours.</p>
+<p><a href="https://paypa1.com/signin">https://www.paypal.com/signin</a></p>
+</body></html>
+
+--alt-boundary--

@@ -30,7 +30,12 @@ Hello reader, here are five books we think you will enjoy this month.
 Content-Type: text/html; charset="utf-8"
 
 <html><body>
+<p><img src="https://cdn.northwind-books.example/logo.png" width="120" height="40"
+  alt="Northwind"></p>
 <p>Hello reader, here are five books we think you will enjoy this month.</p>
+<p><a href="https://www.northwind-books.example/june">See the list at
+  northwind-books.example</a></p>
+<p><a href="https://www.northwind-books.example/unsubscribe">Unsubscribe</a></p>
 </body></html>
 
 --nw-boundary--

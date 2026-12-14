@@ -1,0 +1,38 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LLt01
+	for <reader@recipient.example>; Tue, 09 Jun 2026 10:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=northwind-books.example; dkim=pass header.d=northwind-books.example; dmarc=pass header.from=northwind-books.example
+Received: from mail.northwind-books.example (mail.northwind-books.example [198.51.100.20])
+	by mx.recipient.example (Postfix) with ESMTPS id Lt01
+	for <reader@recipient.example>; Tue, 09 Jun 2026 10:00:05 +0000
+From: Shared Documents <docs@northwind-books.example>
+To: reader@recipient.example
+Subject: Documents shared with you
+Date: Tue, 09 Jun 2026 10:00:01 +0000
+Message-ID: <lt1@northwind-books.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary"
+
+--alt-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Documents were shared with you.
+
+--alt-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<ul>
+<li><a href="http://203.0.113.80/paypal/login.php">Open document 1</a></li>
+<li><a href="http://3405803926/doc">Open document 2</a></li>
+<li><a href="https://bit.ly/3xAmPlE">Open document 3</a></li>
+<li><a href="https://www.paypal.com@203.0.113.9/login">Open document 4</a></li>
+<li><a href="data:text/html;base64,PGgxPkxvZ2luPC9oMT4=">Open document 5</a></li>
+<li><a href="jav&#x09;ascript:alert(1)">Open document 6</a></li>
+<li><a href="smb://203.0.113.10/share/doc.pdf">Open document 7</a></li>
+<li><a href="https://files.northwind-books.example:8443/doc">Open document 8</a></li>
+<li><a href="https://paypal.com.account-review.example/">Review account</a></li>
+</ul>
+</body></html>
+
+--alt-boundary--

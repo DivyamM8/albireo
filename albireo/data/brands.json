@@ -1,8 +1,8 @@
 {
-  "_comment": "Starter list of often-impersonated brands. keywords are matched as whole words in the display name (case-insensitive); domains are the registrable domains the brand really sends from. Extend it for your own organisation.",
+  "_comment": "Starter list of often-impersonated brands. keywords are matched as whole words in the display name (case-insensitive); domains are the registrable domains the brand really sends from. Extend it for your own organisation. generic_labels are ordinary words (office, meta) that are not reported when they merely appear inside another domain.",
   "brands": [
     {"name": "PayPal", "keywords": ["paypal"], "domains": ["paypal.com", "paypal.me"]},
-    {"name": "Microsoft", "keywords": ["microsoft", "office 365", "office365", "microsoft 365", "onedrive", "sharepoint", "outlook"], "domains": ["microsoft.com", "microsoftonline.com", "office.com", "office365.com", "sharepointonline.com"]},
+    {"name": "Microsoft", "keywords": ["microsoft", "office 365", "office365", "microsoft 365", "onedrive", "sharepoint", "outlook"], "domains": ["microsoft.com", "microsoftonline.com", "office.com", "office365.com", "sharepointonline.com"], "generic_labels": ["office"]},
     {"name": "Apple", "keywords": ["apple", "icloud", "itunes", "apple id"], "domains": ["apple.com"]},
     {"name": "Google", "keywords": ["google", "gmail"], "domains": ["google.com", "youtube.com"]},
     {"name": "Amazon", "keywords": ["amazon", "aws"], "domains": ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.it", "amazon.es", "amazon.in", "amazon.ca", "amazon.co.jp", "amazon.com.au", "amazonaws.com"]},
@@ -12,7 +12,7 @@
     {"name": "DocuSign", "keywords": ["docusign"], "domains": ["docusign.com", "docusign.net"]},
     {"name": "Dropbox", "keywords": ["dropbox"], "domains": ["dropbox.com", "dropboxmail.com"]},
     {"name": "LinkedIn", "keywords": ["linkedin"], "domains": ["linkedin.com"]},
-    {"name": "Facebook", "keywords": ["facebook", "meta"], "domains": ["facebook.com", "facebookmail.com", "meta.com"]},
+    {"name": "Facebook", "keywords": ["facebook", "meta"], "domains": ["facebook.com", "facebookmail.com", "meta.com"], "generic_labels": ["meta"]},
     {"name": "Instagram", "keywords": ["instagram"], "domains": ["instagram.com"]},
     {"name": "WhatsApp", "keywords": ["whatsapp"], "domains": ["whatsapp.com"]},
     {"name": "Adobe", "keywords": ["adobe"], "domains": ["adobe.com"]},

@@ -1,0 +1,35 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LHt01
+	for <reader@recipient.example>; Thu, 11 Jun 2026 12:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=cheap-mailer.example; dkim=none; dmarc=none header.from=cheap-mailer.example
+Received: from smtp.cheap-mailer.example (smtp.cheap-mailer.example [203.0.113.150])
+	by mx.recipient.example (Postfix) with ESMTPS id Ht01
+	for <reader@recipient.example>; Thu, 11 Jun 2026 12:00:05 +0000
+From: IT Helpdesk <helpdesk@cheap-mailer.example>
+To: reader@recipient.example
+Subject: Mailbox quota exceeded
+Date: Thu, 11 Jun 2026 12:00:01 +0000
+Message-ID: <ht1@cheap-mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary"
+
+--alt-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Your mailbox is full.
+
+--alt-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><head><meta http-equiv="refresh" content="30;url=https://collect.cheap-mailer.example/q">
+<script>document.title = "x";</script></head>
+<body>
+<div style="display: none">Quarterly newsletter about gardening and weather forecasts</div>
+<p>Your mailbox is full. Sign in to keep receiving email.</p>
+<form action="https://collect.cheap-mailer.example/post" method="post">
+<input name="email"><input type="password" name="pw"><input type="submit">
+</form>
+<img src="https://track.cheap-mailer.example/o.gif?id=ab12" width="1" height="1">
+</body></html>
+
+--alt-boundary--

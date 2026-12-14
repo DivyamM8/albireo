@@ -1,5 +1,7 @@
 """Every synthetic sample must produce its expected signals, and none of its forbidden ones."""
 
+from dataclasses import replace
+
 import pytest
 
 from albireo.analysis import analyze_bytes
@@ -10,6 +12,7 @@ SAMPLES = all_samples()
 
 
 def _analyze(sample: Sample, options):
+    options = replace(options, org_domains=sample.org_domains)
     evidence = Evidence(sha256_hex(sample.raw), len(sample.raw), sample.name, "", None)
     return analyze_bytes(sample.raw, evidence, options)
 

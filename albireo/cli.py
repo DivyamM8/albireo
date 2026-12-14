@@ -9,6 +9,7 @@ from pathlib import Path
 
 from albireo import __version__
 from albireo.analysis import AnalysisOptions, analyze_file
+from albireo.config import load_config, parse_org_domain
 from albireo.core.intake import default_data_dir
 from albireo.errors import AlbireoError
 from albireo.limits import MIB, Limits
@@ -59,6 +60,19 @@ def build_parser() -> argparse.ArgumentParser:
         "mx.google.com; repeatable. Without it the topmost header is trusted.",
     )
     a.add_argument(
+        "--org-domain",
+        action="append",
+        default=[],
+        metavar="DOMAIN",
+        help="one of your organisation's domains, checked for lookalikes; repeatable. "
+        "Added to the domains in the config file.",
+    )
+    a.add_argument(
+        "--config",
+        type=Path,
+        help="config file (default: $ALBIREO_CONFIG, else ~/.config/albireo/config.toml)",
+    )
+    a.add_argument(
         "--max-size-mb", type=_positive_int, default=25, help="largest file accepted (default 25)"
     )
     return parser
@@ -73,11 +87,16 @@ def main(argv: list[str] | None = None) -> int:
         evidence_dir = (
             None if args.no_store else (args.evidence_dir or default_data_dir() / "evidence")
         )
-        options = AnalysisOptions(
-            limits=Limits(max_file_bytes=args.max_size_mb * MIB),
-            trusted_authserv_ids=tuple(args.trusted_authserv_id),
-        )
         try:
+            config = load_config(args.config)
+            org_domains = config.org_domains + tuple(parse_org_domain(d) for d in args.org_domain)
+            trusted = config.trusted_authserv_ids + tuple(args.trusted_authserv_id)
+            options = AnalysisOptions(
+                limits=Limits(max_file_bytes=args.max_size_mb * MIB),
+                trusted_authserv_ids=tuple(dict.fromkeys(t.lower() for t in trusted)),
+                org_domains=tuple(dict.fromkeys(org_domains)),
+                config_source=config.source,
+            )
             report = analyze_file(args.path, evidence_dir=evidence_dir, options=options)
         except AlbireoError as exc:
             print(f"albireo: error: {exc}", file=sys.stderr)

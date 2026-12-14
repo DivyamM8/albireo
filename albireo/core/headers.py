@@ -58,6 +58,7 @@ class Brand:
     name: str
     keywords: tuple[re.Pattern[str], ...]
     domains: frozenset[str]
+    generic_labels: frozenset[str] = frozenset()
 
 
 @cache
@@ -67,7 +68,14 @@ def brands() -> tuple[Brand, ...]:
         patterns = tuple(
             re.compile(rf"(?<![^\W_]){re.escape(_fold(k))}(?![^\W_])") for k in entry["keywords"]
         )
-        out.append(Brand(entry["name"], patterns, frozenset(entry["domains"])))
+        out.append(
+            Brand(
+                entry["name"],
+                patterns,
+                frozenset(entry["domains"]),
+                frozenset(entry.get("generic_labels", [])),
+            )
+        )
     return tuple(out)
 
 

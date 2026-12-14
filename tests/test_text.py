@@ -25,7 +25,7 @@ def test_safe_display_truncates():
 
 def test_defang_text():
     assert defang_text("see https://evil.com/x or mail bob@evil.co.uk") == (
-        "see hxxps[://]evil[.]com/x or mail bob[@]evil[.]co[.]uk"
+        "see hxxps://evil[.]com/x or mail bob[@]evil[.]co[.]uk"
     )
     assert defang_text("from 203.0.113.9") == "from 203[.]0[.]113[.]9"
     assert defang_text("plain words, no hosts.") == "plain words, no hosts."

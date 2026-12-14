@@ -68,7 +68,7 @@ _HOST = re.compile(r"(?<![\w-])((?:[\w-]+\.)+(?:[^\W\d_][\w-]*|\d{1,3}))(?![\w-]
 
 def defang_text(text: str) -> str:
     """Defang URLs, email addresses, host names and IPv4 addresses inside free text."""
-    text = _SCHEME.sub(lambda m: f"hxxp{m.group(1)}[://]", text)
+    text = _SCHEME.sub(lambda m: f"hxxp{m.group(1)}://", text)
     text = _EMAIL.sub(lambda m: f"{m.group(1)}[@]{m.group(2)}", text)
     return _HOST.sub(lambda m: m.group(1).replace(".", "[.]"), text)
 
@@ -114,6 +114,22 @@ _OWN_KEYS = frozenset(
         "limits_hit",
         "parser_defects",
         "verdict",
+        "config",
+        "source",
+        "scheme",
+        "flags",
+        "wrapped_by",
+        "part",
+        "kind",
+        "where",
+        "owner",
+        "count",
+        "has_password",
+        "remote_images",
+        "hidden_text_blocks",
+        "scripts",
+        "iframes",
+        "embedded_objects",
     }
 )
 _IP_KEYS = frozenset({"ip", "origin_ip"})

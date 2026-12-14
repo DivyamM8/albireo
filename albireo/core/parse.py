@@ -27,11 +27,22 @@ class MimePart:
         return asdict(self)
 
 
+@dataclass(frozen=True, slots=True)
+class BodyPart:
+    """A text/plain or text/html part that is shown as the message body (not an attachment)."""
+
+    path: str
+    content_type: str
+    text: str
+    truncated: bool
+
+
 @dataclass(slots=True)
 class ParsedEmail:
     message: EmailMessage
     raw_headers: list[tuple[str, str]]
     parts: list[MimePart] = field(default_factory=list)
+    bodies: list[BodyPart] = field(default_factory=list)
     defects: list[str] = field(default_factory=list)
     limits_hit: list[str] = field(default_factory=list)
 
@@ -87,14 +98,24 @@ def _walk(part: Message, path: str, depth: int, parsed: ParsedEmail, limits: Lim
     except (ValueError, LookupError, UnicodeError):
         filename = None
     size = None
+    content_type = part.get_content_type()
+    disposition = part.get_content_disposition()
     if not part.is_multipart():
         payload = part.get_payload(decode=True)
-        size = len(payload) if isinstance(payload, bytes) else None
+        if isinstance(payload, bytes):
+            size = len(payload)
+            if content_type in BODY_TYPES and disposition != "attachment" and not filename:
+                text = _decode_text(payload, part.get_content_charset())
+                truncated = len(text) > limits.max_body_chars
+                if truncated:
+                    text = text[: limits.max_body_chars]
+                    _hit(parsed, "max_body_chars")
+                parsed.bodies.append(BodyPart(path, content_type, text, truncated))
     parsed.parts.append(
         MimePart(
             path=path,
-            content_type=part.get_content_type(),
-            disposition=part.get_content_disposition(),
+            content_type=content_type,
+            disposition=disposition,
             filename=decode_header_value(filename) if filename else None,
             size=size,
         )
@@ -105,6 +126,17 @@ def _walk(part: Message, path: str, depth: int, parsed: ParsedEmail, limits: Lim
             for i, child in enumerate(children, 1):
                 child_path = str(i) if path == "0" else f"{path}.{i}"
                 _walk(child, child_path, depth + 1, parsed, limits)
+
+
+BODY_TYPES = frozenset({"text/plain", "text/html"})
+
+
+def _decode_text(payload: bytes, charset: str | None) -> str:
+    """Decode with the declared charset; unknown or non-text codecs fall back to UTF-8."""
+    try:
+        return payload.decode(charset or "utf-8", errors="replace")
+    except (LookupError, UnicodeError, TypeError):
+        return payload.decode("utf-8", errors="replace")
 
 
 def _hit(parsed: ParsedEmail, name: str) -> None:

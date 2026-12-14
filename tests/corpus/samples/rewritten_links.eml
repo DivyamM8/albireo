@@ -1,0 +1,29 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LRw01
+	for <reader@recipient.example>; Wed, 10 Jun 2026 07:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=softfail smtp.mailfrom=office-notify.example; dkim=none; dmarc=none header.from=office-notify.example
+Received: from relay.recipient-gateway.example (relay.recipient-gateway.example [198.51.100.77])
+	by mx.recipient.example (Postfix) with ESMTPS id Rw01
+	for <reader@recipient.example>; Wed, 10 Jun 2026 07:00:05 +0000
+From: "Microsoft 365" <notify@office-notify.example>
+To: reader@recipient.example
+Subject: You have 3 messages on hold
+Date: Wed, 10 Jun 2026 07:00:01 +0000
+Message-ID: <rw1@office-notify.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary"
+
+--alt-boundary
+Content-Type: text/plain; charset="utf-8"
+
+You have messages on hold.
+
+--alt-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p><a href="https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Flogin-micr0soft.example%2Fauth%3Fclient%3Doffice&data=05%7C02%7Cx&reserved=0">https://outlook.office.com/mail/</a></p>
+<p><a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__evil-2Ddocs.example_view-3Fid-3D7&d=DwMFaQ&c=abc&r=def">View held messages</a></p>
+</body></html>
+
+--alt-boundary--

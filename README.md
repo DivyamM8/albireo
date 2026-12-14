@@ -7,9 +7,9 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
 > into a gold star and a blue one. A phishing email works the same way: it looks like one sender until
 > you inspect it.
 
-**Status:** early development (milestone M1 of 5). Not ready for production use.
+**Status:** early development (milestone M2 of 5). Not ready for production use.
 
-## What works today (M1)
+## What works today (M1 and M2)
 
 - **Intake:** reads the file within a size limit and refuses devices, pipes and folders. It computes
   the SHA-256 and stores a read-only evidence copy (`<sha256>.eml`, mode 0444).
@@ -21,6 +21,19 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
   the From domain. A fake "all pass" header added by the sender is detected.
 - **Server path:** `Received` headers as a timeline (oldest first), with delays, IPs, the earliest
   external IP, timestamps that run backwards, and future dates.
+- **Links:** collected from the HTML and plain-text bodies. The checks cover visible text
+  showing one domain while the link goes to another, raw and disguised IP addresses
+  (`http://3405803926/`), shorteners, `user@host` tricks, and `data:`, `javascript:`, `smb:` and
+  `file:` links, plus odd ports. Links rewritten by Microsoft Safe Links, Proofpoint (v1–v3) or
+  Google redirects are unwrapped offline to show the real destination.
+- **Lookalike domains:** typos (`paypall.com`), lookalike characters (`paypa1.com`, `rnicrosoft.com`,
+  `apple.com` with a Cyrillic "а"), the same name on another TLD (`paypal.co`), brand names inside
+  other domains (`paypal.com.account-review.example`), and labels that mix alphabets. Sender and
+  link domains are compared with the built-in brand list and **your organisation's domains**.
+- **HTML, parsed as text and never rendered:** forms (and password fields), tracking pixels (detected,
+  never loaded), hidden text, scripts, frames, automatic redirects, `<base>` tricks.
+- **Language:** English phrases about urgency, credentials and payments
+  (`albireo/data/phrases.json`).
 - **Output:** a text report (every value escaped and defanged) or the full JSON report.
 
 Each check emits **signals**: facts with evidence and no hidden scoring. In M4, the readable rule
@@ -46,7 +59,23 @@ Options:
 | `--no-store` | Don't keep an evidence copy. |
 | `--evidence-dir DIR` | Where evidence copies go. Default: `$ALBIREO_DATA_DIR/evidence`, else `~/.local/share/albireo/evidence`. |
 | `--trusted-authserv-id ID` | Your receiving server's `Authentication-Results` identifier (repeatable). Without it, the topmost block is trusted. |
+| `--org-domain DOMAIN` | One of your organisation's domains, checked for lookalikes (repeatable). Added to the config file's list. |
+| `--config PATH` | Config file. Default: `$ALBIREO_CONFIG`, else `~/.config/albireo/config.toml`. |
 | `--max-size-mb N` | Largest file accepted (default 25). |
+
+### Config file
+
+```toml
+# ~/.config/albireo/config.toml
+[organisation]
+domains = ["northwind-books.example"]
+
+[authentication]
+trusted_authserv_ids = ["mx.northwind-books.example"]
+```
+
+Command-line options add to these lists. Unknown sections or keys are errors, so a typo cannot be
+silently ignored.
 
 ## Which headers can be trusted?
 
@@ -63,7 +92,8 @@ sender may have written it. So Albireo:
 The input is hostile, so:
 
 - the tool never renders HTML, opens attachments or loads remote content;
-- limits apply to file size, header count and size, MIME parts and depth, and Received hops;
+- limits apply to file size, header count and size, MIME parts and depth, Received hops, body
+  size, HTML elements and number of links;
 - control characters and bidi overrides are shown as escapes (`‮`), and hosts, addresses and
   IPs are defanged (`evil[.]com`) in the text report and in JSON unless you pass `--raw`;
 - there is no network access (optional online lookups are planned as opt-in).
@@ -94,7 +124,7 @@ To update dependencies, edit `pyproject.toml` and regenerate the locks:
 | Stage | Scope |
 |---|---|
 | **M1** ✅ | Intake, parsing, headers, authentication, server path, CLI JSON |
-| M2 | Links, lookalike domains, HTML analysis |
+| **M2** ✅ | Links, lookalike domains, HTML analysis, organisation config |
 | M3 | Attachments: types, macros, PDFs, archives, QR codes |
 | M4 | YAML rules, scoring, verdict, IOC export |
 | M5 | Web UI, HTML/PDF report, hardening, v0.1.0 |

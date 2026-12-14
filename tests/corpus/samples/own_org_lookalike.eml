@@ -1,0 +1,16 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LOo01
+	for <reader@recipient.example>; Fri, 12 Jun 2026 08:30:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=northwind-b00ks.example; dkim=pass header.d=northwind-b00ks.example; dmarc=pass header.from=northwind-b00ks.example
+Received: from mail.northwind-b00ks.example (mail.northwind-b00ks.example [203.0.113.70])
+	by mx.recipient.example (Postfix) with ESMTPS id Oo01
+	for <reader@recipient.example>; Fri, 12 Jun 2026 08:30:05 +0000
+From: "Dana Whitfield" <ceo@northwind-b00ks.example>
+To: reader@recipient.example
+Subject: Quick favour
+Date: Fri, 12 Jun 2026 08:30:01 +0000
+Message-ID: <oo1@northwind-b00ks.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Are you at your desk? I need you to buy gift cards for a client today.

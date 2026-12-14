@@ -1,0 +1,26 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LHg01
+	for <reader@recipient.example>; Mon, 08 Jun 2026 09:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=xn--pple-43d.com; dkim=none; dmarc=none header.from=xn--pple-43d.com
+Received: from mail.xn--pple-43d.com (mail.xn--pple-43d.com [203.0.113.61])
+	by mx.recipient.example (Postfix) with ESMTPS id Hg01
+	for <reader@recipient.example>; Mon, 08 Jun 2026 09:00:05 +0000
+From: Apple <id@xn--pple-43d.com>
+To: reader@recipient.example
+Subject: Your Apple ID was used to sign in
+Date: Mon, 08 Jun 2026 09:00:01 +0000
+Message-ID: <h1@xn--pple-43d.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary"
+
+--alt-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Not you? Lock your account.
+
+--alt-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><body><p>Not you? <a href="https://xn--pple-43d.com/lock">Lock your account</a></p></body></html>
+
+--alt-boundary--

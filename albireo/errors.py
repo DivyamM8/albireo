@@ -15,3 +15,7 @@ class InputTooLarge(InputError):
 
 class EvidenceError(AlbireoError):
     """The evidence store is inconsistent (for example, a copy does not match its hash)."""
+
+
+class ConfigError(AlbireoError):
+    """The configuration file is missing (when named explicitly) or invalid."""

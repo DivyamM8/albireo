@@ -70,3 +70,24 @@ def test_stores_evidence(tmp_path, capsys):
 def test_missing_file_exit_code(capsys):
     assert main(["analyze", "/nonexistent/x.eml", "--no-store"]) == 2
     assert "file not found" in capsys.readouterr().err
+
+
+def test_org_domain_from_cli_and_config(tmp_path, capsys):
+    config = tmp_path / "c.toml"
+    config.write_text('[organisation]\ndomains = ["other.example"]\n')
+    sample = str(SAMPLES_DIR / "own_org_lookalike.eml")
+    args = ["analyze", sample, "--json", "--raw", "--no-store", "--config", str(config)]
+    main([*args, "--org-domain", "northwind-books.example"])
+    report = json.loads(capsys.readouterr().out)
+    assert report["settings"]["org_domains"] == ["other.example", "northwind-books.example"]
+    assert "domain.lookalike_own" in {s["id"] for s in report["signals"]}
+
+    main(args)  # without the CLI domain, the lookalike of northwind-books is not known
+    report = json.loads(capsys.readouterr().out)
+    assert "domain.lookalike_own" not in {s["id"] for s in report["signals"]}
+
+
+def test_bad_org_domain_exit_code(capsys):
+    sample = str(SAMPLES_DIR / "auth_fail.eml")
+    assert main(["analyze", sample, "--no-store", "--org-domain", "not a domain"]) == 2
+    assert "not a valid domain" in capsys.readouterr().err

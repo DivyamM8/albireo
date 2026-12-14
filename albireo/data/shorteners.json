@@ -1,0 +1,8 @@
+{
+  "_comment": "URL shorteners: the real destination is hidden until someone follows the link.",
+  "domains": [
+    "bit.ly", "bitly.com", "buff.ly", "cutt.ly", "goo.gl", "is.gd", "lnkd.in", "ow.ly",
+    "rb.gy", "rebrand.ly", "s.id", "shorturl.at", "t.co", "t.ly", "tiny.cc", "tinyurl.com",
+    "v.gd", "x.co"
+  ]
+}

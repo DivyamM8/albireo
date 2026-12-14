@@ -9,6 +9,7 @@ from typing import Any
 
 from albireo import __version__
 from albireo.core.auth import analyze_auth
+from albireo.core.content import analyze_content
 from albireo.core.headers import analyze_headers
 from albireo.core.intake import Evidence, take_in
 from albireo.core.parse import parse_email
@@ -23,6 +24,8 @@ REPORT_SCHEMA_VERSION = 1
 class AnalysisOptions:
     limits: Limits = DEFAULT_LIMITS
     trusted_authserv_ids: tuple[str, ...] = ()
+    org_domains: tuple[str, ...] = ()
+    config_source: str | None = None
     now: datetime | None = None  # fixed clock for tests
 
 
@@ -37,7 +40,16 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
     )
     route, route_signals = analyze_route(parsed, now, options.limits)
 
-    signals = header_signals + auth_signals + route_signals
+    header_domains = {
+        "from": [a["domain"] for a in identity["from"]],
+        "reply_to": [a["domain"] for a in identity["reply_to"]],
+        "return_path": [identity["return_path"]["domain"]] if identity["return_path"] else [],
+    }
+    content, content_signals = analyze_content(
+        parsed, header_domains, options.org_domains, options.limits
+    )
+
+    signals = header_signals + auth_signals + route_signals + content_signals
     if parsed.limits_hit:
         signals.append(
             Signal(
@@ -52,6 +64,11 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
         "version": __version__,
         "schema_version": REPORT_SCHEMA_VERSION,
         "analyzed_at": now.isoformat(timespec="seconds"),
+        "settings": {
+            "config": options.config_source,
+            "org_domains": list(options.org_domains),
+            "trusted_authserv_ids": list(options.trusted_authserv_ids),
+        },
         "evidence": evidence.to_dict(),
         "message": {
             "subject": parsed.first("Subject"),
@@ -62,6 +79,9 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
         "authentication": auth,
         "route": route,
         "parts": [p.to_dict() for p in parsed.parts],
+        "links": content["links"],
+        "html": content["html"],
+        "language": content["language"],
         "parser_defects": parsed.defects,
         "limits_hit": parsed.limits_hit,
         "signals": [s.to_dict() for s in signals],
