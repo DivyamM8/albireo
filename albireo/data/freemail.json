@@ -1,0 +1,25 @@
+{
+  "_comment": "Free consumer mailbox providers. Anyone can register an address here, so a brand name in the display name is suspicious.",
+  "domains": [
+    "aol.com",
+    "gmail.com",
+    "gmx.com",
+    "gmx.net",
+    "googlemail.com",
+    "hotmail.com",
+    "icloud.com",
+    "live.com",
+    "mail.com",
+    "mail.ru",
+    "me.com",
+    "msn.com",
+    "outlook.com",
+    "proton.me",
+    "protonmail.com",
+    "rediffmail.com",
+    "yahoo.com",
+    "yandex.com",
+    "yandex.ru",
+    "zoho.com"
+  ]
+}
