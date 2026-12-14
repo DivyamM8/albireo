@@ -6,6 +6,7 @@ import re
 import unicodedata
 from email.errors import HeaderParseError
 from email.header import decode_header, make_header
+from typing import Any
 
 _FOLD = re.compile(r"\r?\n[ \t]*")
 # Categories shown as escapes: controls, format characters (bidi overrides,
@@ -79,3 +80,51 @@ def defang_ip(ip: str) -> str:
 def show(value: object) -> str:
     """Untrusted value → escaped and defanged text for human output."""
     return defang_text(safe_display(str(value)))
+
+
+# Report fields written by Albireo itself (not taken from the email): never defanged.
+_OWN_KEYS = frozenset(
+    {
+        "tool",
+        "version",
+        "schema_version",
+        "defanged",
+        "analyzed_at",
+        "sha256",
+        "size",
+        "received_at",
+        "stored_path",
+        "source_name",
+        "id",
+        "basis",
+        "method",
+        "result",
+        "content_type",
+        "disposition",
+        "timestamp",
+        "delivered_at",
+        "index",
+        "position",
+        "delay_seconds",
+        "total_transit_seconds",
+        "internal",
+        "aligned",
+        "trusted",
+        "path",
+        "limits_hit",
+        "parser_defects",
+        "verdict",
+    }
+)
+_IP_KEYS = frozenset({"ip", "origin_ip"})
+
+
+def defang_report(value: Any, key: str | None = None) -> Any:
+    """Copy of a report with every value taken from the email defanged."""
+    if isinstance(value, dict):
+        return {k: v if k in _OWN_KEYS else defang_report(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [defang_report(v, key) for v in value]
+    if isinstance(value, str):
+        return defang_ip(value) if key in _IP_KEYS else defang_text(value)
+    return value

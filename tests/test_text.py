@@ -1,4 +1,4 @@
-from albireo.text import decode_header_value, defang_ip, defang_text, safe_display
+from albireo.text import decode_header_value, defang_ip, defang_report, defang_text, safe_display
 
 
 def test_decodes_encoded_words():
@@ -38,3 +38,20 @@ def test_defang_is_idempotent():
 
 def test_defang_ip():
     assert defang_ip("2001:db8::1") == "2001[:]db8[:][:]1"
+
+
+def test_defang_report_skips_own_fields():
+    report = {
+        "signals": [{"id": "auth.spf.pass", "evidence": {"domain": "evil.com"}}],
+        "route": {"origin_ip": "2001:db8::1", "hops": [{"from_ips": [{"ip": "192.0.2.1"}]}]},
+        "parts": [{"content_type": "application/vnd.ms-excel", "filename": "invoice.zip"}],
+    }
+    out = defang_report(report)
+    assert out["signals"][0] == {"id": "auth.spf.pass", "evidence": {"domain": "evil[.]com"}}
+    assert out["route"]["origin_ip"] == "2001[:]db8[:][:]1"
+    assert out["route"]["hops"][0]["from_ips"][0]["ip"] == "192[.]0[.]2[.]1"
+    assert out["parts"][0] == {
+        "content_type": "application/vnd.ms-excel",
+        "filename": "invoice[.]zip",
+    }
+    assert report["signals"][0]["evidence"]["domain"] == "evil.com"  # original untouched

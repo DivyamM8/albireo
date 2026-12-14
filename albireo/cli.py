@@ -13,6 +13,7 @@ from albireo.core.intake import default_data_dir
 from albireo.errors import AlbireoError
 from albireo.limits import MIB, Limits
 from albireo.render_text import render
+from albireo.text import defang_report
 
 
 def _positive_int(value: str) -> int:
@@ -31,7 +32,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     a = sub.add_parser("analyze", help="analyse one .eml file")
     a.add_argument("path", type=Path, help="the .eml file to analyse")
-    a.add_argument("--json", action="store_true", help="print the full report as JSON")
+    a.add_argument("--json", action="store_true", help="print the full report as JSON (defanged)")
+    a.add_argument(
+        "--raw",
+        action="store_true",
+        help="with --json: keep original values instead of defanging them, for tools that "
+        "need them. Never paste raw output where links become clickable.",
+    )
     a.add_argument(
         "--no-store",
         action="store_true",
@@ -58,8 +65,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
     if args.command == "analyze":
+        if args.raw and not args.json:
+            parser.error("--raw only applies to --json; the text report is always defanged")
         evidence_dir = (
             None if args.no_store else (args.evidence_dir or default_data_dir() / "evidence")
         )
@@ -74,7 +84,15 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         if args.json:
             # ensure_ascii keeps control characters from the email out of the terminal.
-            print(json.dumps(report, indent=2, ensure_ascii=True))
+            out = (
+                {**report, "defanged": False}
+                if args.raw
+                else {
+                    **defang_report(report),
+                    "defanged": True,
+                }
+            )
+            print(json.dumps(out, indent=2, ensure_ascii=True))
         else:
             sys.stdout.write(render(report))
     return 0

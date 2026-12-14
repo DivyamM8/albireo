@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from albireo.cli import main
 from tests.corpus.generate import SAMPLES_DIR
 
@@ -10,6 +12,26 @@ def test_json_output(tmp_path, capsys):
     assert report["tool"] == "albireo"
     assert report["evidence"]["stored_path"] is None
     assert report["authentication"]["dmarc"]["result"] == "fail"
+    assert report["defanged"] is True
+    assert report["message"]["from"][0]["address"] == "service[@]paypal[.]com"
+    assert report["route"]["origin_ip"] == "203[.]0[.]113[.]99"
+    # Albireo's own fields stay intact.
+    assert "auth.dmarc.fail" in {s["id"] for s in report["signals"]}
+    assert report["evidence"]["source_name"] == "auth_fail.eml"
+
+
+def test_json_raw(capsys):
+    main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--json", "--raw", "--no-store"])
+    report = json.loads(capsys.readouterr().out)
+    assert report["defanged"] is False
+    assert report["message"]["from"][0]["address"] == "service@paypal.com"
+    assert report["route"]["origin_ip"] == "203.0.113.99"
+
+
+def test_raw_needs_json(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--raw", "--no-store"])
+    assert exc.value.code == 2
 
 
 def test_text_output_is_escaped_and_defanged(capsys):

@@ -41,7 +41,8 @@ Options:
 
 | Option | Meaning |
 |---|---|
-| `--json` | Print the full report as JSON (ASCII-only, so no control characters reach the terminal). |
+| `--json` | Print the full report as JSON, defanged (`evil[.]com`) and ASCII-only, so no control characters reach the terminal. |
+| `--raw` | With `--json`: keep the original values, for tools that need them (`"defanged": false` in the output). |
 | `--no-store` | Don't keep an evidence copy. |
 | `--evidence-dir DIR` | Where evidence copies go. Default: `$ALBIREO_DATA_DIR/evidence`, else `~/.local/share/albireo/evidence`. |
 | `--trusted-authserv-id ID` | Your receiving server's `Authentication-Results` identifier (repeatable). Without it, the topmost block is trusted. |
@@ -64,7 +65,7 @@ The input is hostile, so:
 - the tool never renders HTML, opens attachments or loads remote content;
 - limits apply to file size, header count and size, MIME parts and depth, and Received hops;
 - control characters and bidi overrides are shown as escapes (`‮`), and hosts, addresses and
-  IPs are defanged (`evil[.]com`) in human output;
+  IPs are defanged (`evil[.]com`) in the text report and in JSON unless you pass `--raw`;
 - there is no network access (optional online lookups are planned as opt-in).
 
 ## Development
