@@ -1,0 +1,18 @@
+Return-Path: <x@cheap-mailer.example>
+Received: from smtp.cheap-mailer.example (smtp.cheap-mailer.example [203.0.113.150])
+	by mx.recipient.example (Postfix) with ESMTP id Ra03
+	for <reader@recipient.example>; Tue, 02 Jun 2026 11:00:00 +0000
+Authentication-Results: mx.recipient.example; spf=neutral smtp.mailfrom=cheap-mailer.example; dkim=none; dmarc=none header.from=cheap-mailer.example
+Received: from hop2.cheap-mailer.example ([203.0.113.151])
+	by smtp.cheap-mailer.example with ESMTP id Ra02; Tue, 02 Jun 2026 08:30:00 +0000
+Received: from client ([192.168.7.20])
+	by hop2.cheap-mailer.example with ESMTP id Ra01; Tue, 02 Jun 2026 09:00:00 +0000
+From: "accounts@yourbank.example" <x@cheap-mailer.example>
+To: reader@recipient.example
+Subject: Statement available
+Date: Fri, 05 Jun 2026 09:00:00 +0000
+Message-ID: <r1@cheap-mailer.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Your statement is ready.

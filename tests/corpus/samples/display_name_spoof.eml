@@ -1,0 +1,21 @@
+Return-Path: <secure.alerts1987@gmail.com>
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id L7QpT2
+	for <reader@recipient.example>; Wed, 03 Jun 2026 14:02:11 +0000
+Authentication-Results: mx.recipient.example;
+	spf=pass smtp.mailfrom=gmail.com;
+	dkim=pass header.d=gmail.com header.s=20230601;
+	dmarc=pass header.from=gmail.com
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com [203.0.113.41])
+	by mx.recipient.example (Postfix) with ESMTPS id 7QpT2
+	for <reader@recipient.example>; Wed, 03 Jun 2026 14:02:11 +0000
+From: "PayPal Support" <secure.alerts1987@gmail.com>
+Reply-To: <billing-help@paypal-resolution-center.example>
+To: reader@recipient.example
+Subject: Your account has been limited
+Date: Wed, 03 Jun 2026 14:02:05 +0000
+Message-ID: <CAF8x=Yq1@mail.gmail.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+We noticed unusual activity. Confirm your details within 24 hours.

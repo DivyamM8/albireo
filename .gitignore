@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Local data must never be committed: it holds evidence copies of real emails.
+data/
+evidence/
+*.db
+*.db-shm
+*.db-wal
+.env

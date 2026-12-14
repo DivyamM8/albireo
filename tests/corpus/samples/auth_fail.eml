@@ -1,0 +1,20 @@
+Return-Path: <service@paypal.com>
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LZz04
+	for <reader@recipient.example>; Fri, 05 Jun 2026 22:10:44 +0000
+Authentication-Results: mx.recipient.example;
+	spf=fail (sender IP is 203.0.113.99) smtp.mailfrom=paypal.com;
+	dkim=none (message not signed);
+	dmarc=fail (p=REJECT) header.from=paypal.com
+Received: from vps-221.cheap-hosting.example (vps-221.cheap-hosting.example [203.0.113.99])
+	by mx.recipient.example (Postfix) with ESMTPS id Zz04
+	for <reader@recipient.example>; Fri, 05 Jun 2026 22:10:44 +0000
+From: PayPal <service@paypal.com>
+To: reader@recipient.example
+Subject: Receipt for your payment
+Date: Fri, 05 Jun 2026 22:10:40 +0000
+Message-ID: <x9@vps-221.cheap-hosting.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+You sent a payment of $899.00. If this was not you, call us now.

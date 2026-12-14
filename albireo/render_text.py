@@ -1,0 +1,104 @@
+"""Plain-text report for the terminal. Every value from the email is escaped and defanged."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from albireo.text import defang_ip, safe_display, show
+
+
+def _addr(a: dict[str, Any]) -> str:
+    name = f'"{show(a["display_name"])}" ' if a["display_name"] else ""
+    return f"{name}<{show(a['address'])}>"
+
+
+def _duration(seconds: float | None) -> str:
+    if seconds is None:
+        return ""
+    sign = "-" if seconds < 0 else "+"
+    s = abs(int(seconds))
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    return (
+        f"{sign}{h}h{m:02d}m{sec:02d}s" if h else f"{sign}{m}m{sec:02d}s" if m else f"{sign}{sec}s"
+    )
+
+
+def render(report: dict[str, Any]) -> str:
+    out: list[str] = []
+    w = out.append
+    ev = report["evidence"]
+    msg = report["message"]
+
+    w(f"Albireo {report['version']}: analysis of {safe_display(ev['source_name'])}")
+    w(f"  SHA-256   {ev['sha256']}")
+    w(f"  Size      {ev['size']:,} bytes")
+    w(f"  Stored    {ev['stored_path'] + ' (read-only)' if ev['stored_path'] else 'not stored'}")
+    w("")
+    w("Message")
+    w(f"  Subject      {show(msg['subject'] or '(none)')}")
+    w(f"  From         {', '.join(_addr(a) for a in msg['from']) or '(none)'}")
+    if msg["reply_to"]:
+        w(f"  Reply-To     {', '.join(_addr(a) for a in msg['reply_to'])}")
+    if msg["return_path"]:
+        w(f"  Return-Path  {_addr(msg['return_path'])}")
+    w(f"  Date         {show(msg['date'] or '(none)')}")
+    w(f"  Message-ID   {show(msg['message_id'] or '(none)')}")
+    w("")
+
+    auth = report["authentication"]
+    ids = ", ".join(show(i) for i in auth["trusted_authserv_ids"]) or "none"
+    w(f"Authentication  (trusted: {ids}; basis: {auth['basis']})")
+    spf = auth["spf"]
+    w(
+        f"  SPF    {spf['result']:<10}{'domain ' + show(spf['domain']) if spf['domain'] else ''}"
+        if spf
+        else "  SPF    (not recorded)"
+    )
+    if auth["dkim"]:
+        for d in auth["dkim"]:
+            aligned = "" if d["aligned"] is None else ("aligned" if d["aligned"] else "NOT aligned")
+            signer = f"d={show(d['domain'])} " if d["domain"] else ""
+            w(f"  DKIM   {d['result']:<10}{signer}{aligned}".rstrip())
+    else:
+        w("  DKIM   (not recorded)")
+    dmarc = auth["dmarc"]
+    w(f"  DMARC  {dmarc['result']}" if dmarc else "  DMARC  (not recorded)")
+    w("")
+
+    route = report["route"]
+    w("Server path (oldest first)")
+    if not route["hops"]:
+        w("  (no Received headers)")
+    for hop in route["hops"]:
+        ips = ", ".join(
+            defang_ip(i["ip"]) + (" internal" if i["internal"] else "") for i in hop["from_ips"]
+        )
+        src = show(hop["from_host"] or "?") + (f" [{ips}]" if ips else "")
+        w(
+            f"  #{hop['index']:<2} {hop['timestamp'] or '(no time)':<25} "
+            f"{src} -> {show(hop['by_host'] or '?')} {_duration(hop['delay_seconds'])}".rstrip()
+        )
+    if route["origin_ip"]:
+        w(f"  Earliest external IP: {defang_ip(route['origin_ip'])} (lower hops can be forged)")
+    w("")
+
+    w("MIME parts")
+    for p in report["parts"]:
+        name = f"  {show(p['filename'])}" if p["filename"] else ""
+        size = f"  {p['size']:,} bytes" if p["size"] is not None else ""
+        w(f"  {p['path']:<6} {p['content_type']}{name}{size}")
+    w("")
+
+    signals = report["signals"]
+    w(f"Signals ({len(signals)})")
+    for s in signals:
+        w(f"  {s['id']}")
+        w(f"      {s['message']}")
+        for key, value in s["evidence"].items():
+            if key in {"spf", "dkim", "dmarc"}:
+                continue  # already shown in the Authentication section
+            w(f"      {key}: {show(value)}")
+    w("")
+    w("Verdict: not scored yet (scoring arrives in milestone M4).")
+    return "\n".join(out) + "\n"

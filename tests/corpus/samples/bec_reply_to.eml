@@ -1,0 +1,21 @@
+Return-Path: <ceo@northwind-books.example>
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LBq91
+	for <reader@recipient.example>; Thu, 04 Jun 2026 07:41:30 +0000
+Authentication-Results: mx.recipient.example;
+	spf=pass smtp.mailfrom=northwind-books.example;
+	dkim=pass header.d=northwind-books.example header.s=nw2026;
+	dmarc=pass header.from=northwind-books.example
+Received: from mail.northwind-books.example (mail.northwind-books.example [198.51.100.20])
+	by mx.recipient.example (Postfix) with ESMTPS id Bq91
+	for <reader@recipient.example>; Thu, 04 Jun 2026 07:41:30 +0000
+From: "Dana Whitfield" <ceo@northwind-books.example>
+Reply-To: Dana Whitfield <dana.whitfield.ceo@outlook.com>
+To: reader@recipient.example
+Subject: Urgent wire transfer before noon
+Date: Thu, 04 Jun 2026 07:41:22 +0000
+Message-ID: <a1b2c3@northwind-books.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+I need you to process a payment today. Reply only to this email.

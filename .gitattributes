@@ -1,0 +1,2 @@
+# Sample emails are evidence-like fixtures: keep their exact bytes (CRLF line endings).
+*.eml -text

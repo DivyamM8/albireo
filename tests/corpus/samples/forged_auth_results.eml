@@ -1,0 +1,24 @@
+Return-Path: <bounce@billing-notice.example>
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LFg55
+	for <reader@recipient.example>; Sat, 06 Jun 2026 03:00:09 +0000
+Authentication-Results: mx.recipient.example;
+	spf=softfail smtp.mailfrom=billing-notice.example;
+	dkim=none;
+	dmarc=fail header.from=microsoft.com
+Received: from relay.billing-notice.example (relay.billing-notice.example [203.0.113.7])
+	by mx.recipient.example (Postfix) with ESMTPS id Fg55
+	for <reader@recipient.example>; Sat, 06 Jun 2026 03:00:09 +0000
+Authentication-Results: mx.microsoft.com;
+	spf=pass smtp.mailfrom=microsoft.com;
+	dkim=pass header.d=microsoft.com;
+	dmarc=pass header.from=microsoft.com
+From: "Microsoft 365" <no-reply@microsoft.com>
+To: reader@recipient.example
+Subject: Your password expires today
+Date: Sat, 06 Jun 2026 03:00:01 +0000
+Message-ID: <q7@billing-notice.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Keep your current password: sign in within 24 hours.

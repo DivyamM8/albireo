@@ -1,0 +1,36 @@
+Return-Path: <bounces@news.northwind-books.example>
+Delivered-To: reader@recipient.example
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LnW1
+	for <reader@recipient.example>; Tue, 02 Jun 2026 09:15:06 +0000
+Authentication-Results: mx.recipient.example;
+	spf=pass (sender IP is 198.51.100.20) smtp.mailfrom=news.northwind-books.example;
+	dkim=pass header.d=northwind-books.example header.s=nw2026;
+	dmarc=pass (p=reject) header.from=northwind-books.example
+Received: from mail.northwind-books.example (mail.northwind-books.example [198.51.100.20])
+	by mx.recipient.example (Postfix) with ESMTPS id 4Xk2LmQ7
+	for <reader@recipient.example>; Tue, 02 Jun 2026 09:15:04 +0000
+Received: from app01.internal.northwind-books.example (app01 [10.1.2.3])
+	by mail.northwind-books.example (Postfix) with ESMTP id 9F1A
+	for <reader@recipient.example>; Tue, 02 Jun 2026 09:15:01 +0000
+From: Northwind Books <news@northwind-books.example>
+To: reader@recipient.example
+Subject: Your June reading list
+Date: Tue, 02 Jun 2026 09:15:00 +0000
+Message-ID: <20260602091500.1234@northwind-books.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="nw-boundary"
+
+--nw-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Hello reader, here are five books we think you will enjoy this month.
+
+--nw-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>Hello reader, here are five books we think you will enjoy this month.</p>
+</body></html>
+
+--nw-boundary--
