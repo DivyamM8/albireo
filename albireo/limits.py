@@ -19,6 +19,16 @@ class Limits:
     max_links: int = 1000
     max_language_chars: int = 200_000
     max_examples_per_signal: int = 10
+    max_archive_depth: int = 3
+    max_archive_members: int = 1000
+    max_archive_read_bytes: int = 50 * MIB  # total decompressed bytes read per email
+    max_archive_declared_bytes: int = 1024 * MIB
+    max_compression_ratio: int = 100
+    max_image_pixels: int = 40_000_000
+    max_qr_images: int = 20
+    max_pdf_pages: int = 50
+    max_pdf_images: int = 10
+    max_script_scan_chars: int = 5_000_000
 
 
 DEFAULT_LIMITS = Limits()

@@ -37,12 +37,24 @@ class BodyPart:
     truncated: bool
 
 
+@dataclass(frozen=True, slots=True)
+class AttachmentPart:
+    """Any other leaf part: attachments and inline images. ``data`` is the decoded payload."""
+
+    path: str
+    content_type: str
+    filename: str | None
+    inline: bool
+    data: bytes
+
+
 @dataclass(slots=True)
 class ParsedEmail:
     message: EmailMessage
     raw_headers: list[tuple[str, str]]
     parts: list[MimePart] = field(default_factory=list)
     bodies: list[BodyPart] = field(default_factory=list)
+    attachments: list[AttachmentPart] = field(default_factory=list)
     defects: list[str] = field(default_factory=list)
     limits_hit: list[str] = field(default_factory=list)
 
@@ -111,6 +123,16 @@ def _walk(part: Message, path: str, depth: int, parsed: ParsedEmail, limits: Lim
                     text = text[: limits.max_body_chars]
                     _hit(parsed, "max_body_chars")
                 parsed.bodies.append(BodyPart(path, content_type, text, truncated))
+            else:
+                parsed.attachments.append(
+                    AttachmentPart(
+                        path=path,
+                        content_type=content_type,
+                        filename=decode_header_value(filename) if filename else None,
+                        inline=disposition != "attachment",
+                        data=payload,
+                    )
+                )
     parsed.parts.append(
         MimePart(
             path=path,

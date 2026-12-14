@@ -37,7 +37,7 @@ def test_raw_needs_json(capsys):
 def test_text_output_is_escaped_and_defanged(capsys):
     assert main(["analyze", str(SAMPLES_DIR / "hostile_subject.eml"), "--no-store"]) == 0
     out = capsys.readouterr().out
-    assert "\x1b" not in out and "‮" not in out
+    assert "\x1b" not in out and "\u202e" not in out
     assert "\\u001b[2J" in out and "\\u202e" in out
     assert "northwind-books[.]example" in out
     assert "northwind-books.example" not in out

@@ -15,6 +15,11 @@ dependencies = [
     "publicsuffixlist>=1.0",
     # HTML parsed as text with the standard-library parser; never rendered.
     "beautifulsoup4>=4.12",
+    # Attachments: Office macros (read, never run), PDFs, images and QR codes.
+    "oletools>=0.60.2",
+    "pypdf>=6.0",
+    "pillow>=11.0",
+    "zxing-cpp>=3.0",
 ]
 
 [project.optional-dependencies]

@@ -19,7 +19,7 @@ from albireo.core.parse import ParsedEmail
 from albireo.core.urls import Link, inspect_link, urls_in_text
 from albireo.data import load_json
 from albireo.limits import Limits
-from albireo.model import Signal
+from albireo.model import Signal, SignalGroup
 
 LINK_SIGNALS: dict[str, str] = {
     "text_mismatch": "A link's visible text shows one domain but the link goes to another.",
@@ -55,34 +55,15 @@ def phrase_categories() -> tuple[PhraseCategory, ...]:
     return tuple(out)
 
 
-class _Grouper:
-    """Collects per-item evidence into one signal per id, with a capped list of examples."""
-
-    def __init__(self, cap: int) -> None:
-        self.cap = cap
-        self.items: dict[str, tuple[str, list[dict[str, Any]], int]] = {}
-
-    def add(self, signal_id: str, message: str, example: dict[str, Any]) -> None:
-        msg, examples, count = self.items.get(signal_id, (message, [], 0))
-        if len(examples) < self.cap and example not in examples:
-            examples.append(example)
-        self.items[signal_id] = (msg, examples, count + 1)
-
-    def signals(self) -> list[Signal]:
-        return [
-            Signal(sid, msg, {"count": count, "examples": examples})
-            for sid, (msg, examples, count) in self.items.items()
-        ]
-
-
 def analyze_content(
     parsed: ParsedEmail,
     header_domains: dict[str, list[str]],
     org_domains: tuple[str, ...],
     limits: Limits,
+    extra_links: list[Link] | None = None,
 ) -> tuple[dict[str, Any], list[Signal]]:
     """``header_domains`` maps where a domain appeared (from, reply_to, ...) to domains."""
-    group = _Grouper(limits.max_examples_per_signal)
+    group = SignalGroup(limits.max_examples_per_signal)
     signals: list[Signal] = []
     links: list[Link] = []
     html_summary: list[dict[str, Any]] = []
@@ -108,6 +89,7 @@ def analyze_content(
             links.extend(Link(u, None, "text", body.path) for u in urls_in_text(body.text))
             texts.append(body.text)
 
+    links.extend(extra_links or [])
     if len(links) > limits.max_links:
         links = links[: limits.max_links]
         parsed.limits_hit.append("max_links")
@@ -201,7 +183,7 @@ def _html_part_summary(path: str, found: HtmlFindings) -> dict[str, Any]:
     }
 
 
-def _html_signals(found: HtmlFindings, part: str, group: _Grouper) -> None:
+def _html_signals(found: HtmlFindings, part: str, group: SignalGroup) -> None:
     for form in found.forms:
         group.add(
             "html.form",

@@ -14,8 +14,8 @@ def test_unfolds():
 
 
 def test_safe_display_escapes_terminal_and_bidi_controls():
-    out = safe_display("x\x1b[31my‮z​")
-    assert "\x1b" not in out and "‮" not in out and "​" not in out
+    out = safe_display("x\x1b[31my\u202ez\u200b")
+    assert "\x1b" not in out and "\u202e" not in out and "\u200b" not in out
     assert out == "x\\u001b[31my\\u202ez\\u200b"
 
 

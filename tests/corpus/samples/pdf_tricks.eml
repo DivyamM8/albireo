@@ -1,0 +1,37 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LPd01
+	for <reader@recipient.example>; Mon, 19 Jun 2026 10:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=cheap-mailer.example; dkim=none; dmarc=none header.from=cheap-mailer.example
+Received: from mail.cheap-mailer.example (mail.cheap-mailer.example [203.0.113.90])
+	by mx.recipient.example (Postfix) with ESMTPS id Pd01
+	for <reader@recipient.example>; Mon, 19 Jun 2026 10:00:05 +0000
+From: Fax <fax@cheap-mailer.example>
+To: reader@recipient.example
+Subject: New fax
+Date: Mon, 19 Jun 2026 10:00:01 +0000
+Message-ID: <Pd01@cheap-mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix-boundary"
+
+--mix-boundary
+Content-Type: text/plain; charset="utf-8"
+
+You have received a fax.
+
+--mix-boundary
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="fax.pdf"
+
+JVBERi0xLjcKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgL09wZW5BY3Rp
+b24gNCAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0g
+L0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAv
+TWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQW5ub3RzIFs1IDAgUl0gPj4KZW5kb2JqCjQgMCBvYmoK
+PDwgL1R5cGUgL0FjdGlvbiAvUyAvSiM2MXZhU2NyaXB0IC9KUyAoYXBwLmFsZXJ0XCgiQWxiaXJl
+byB0ZXN0IlwpOykgPj4KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL0Fubm90IC9TdWJ0eXBlIC9M
+aW5rIC9SZWN0IFswIDAgMTAwIDEwMF0gL0EgPDwgL1MgL1VSSSAvVVJJIChodHRwOi8vMjAzLjAu
+MTEzLjgwL2xvZ2luKSA+PiA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAow
+MDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEzMyAwMDAwMCBu
+IAowMDAwMDAwMjIwIDAwMDAwIG4gCjAwMDAwMDAzMDcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6
+ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjYKJSVFT0YK
+--mix-boundary--

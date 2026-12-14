@@ -7,9 +7,9 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
 > into a gold star and a blue one. A phishing email works the same way: it looks like one sender until
 > you inspect it.
 
-**Status:** early development (milestone M2 of 5). Not ready for production use.
+**Status:** early development (milestone M3 of 5). Not ready for production use.
 
-## What works today (M1 and M2)
+## What works today (M1–M3)
 
 - **Intake:** reads the file within a size limit and refuses devices, pipes and folders. It computes
   the SHA-256 and stores a read-only evidence copy (`<sha256>.eml`, mode 0444).
@@ -34,6 +34,19 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
   never loaded), hidden text, scripts, frames, automatic redirects, `<base>` tricks.
 - **Language:** English phrases about urgency, credentials and payments
   (`albireo/data/phrases.json`).
+- **Attachments and inline images**, none of them opened or run:
+  - the real file type from the content, compared with the extension; double extensions
+    (`invoice.pdf.exe`) and right-to-left override tricks in file names;
+  - risky types: programs, scripts, disk images, shortcuts, installers, OneNote, HTML/SVG;
+  - Office: VBA macros (open/close triggers shown separately from click handlers), Excel 4
+    macros, encrypted documents, remote templates (template injection);
+  - PDF: JavaScript, automatic actions, launch actions, embedded files, form submission,
+    hex-escaped keywords; links inside the PDF are checked like email links;
+  - HTML smuggling, obfuscated script, SVG images with script, local phishing pages;
+  - ZIP, gzip and tar: contents listed and checked recursively (up to 3 levels), password
+    protection flagged, zip bombs caught before expansion;
+  - QR codes in images and inside PDFs ("quishing"); the decoded links are checked;
+  - SHA-256, SHA-1 and MD5 of every file.
 - **Output:** a text report (every value escaped and defanged) or the full JSON report.
 
 Each check emits **signals**: facts with evidence and no hidden scoring. In M4, the readable rule
@@ -93,7 +106,8 @@ The input is hostile, so:
 
 - the tool never renders HTML, opens attachments or loads remote content;
 - limits apply to file size, header count and size, MIME parts and depth, Received hops, body
-  size, HTML elements and number of links;
+  size, HTML elements, number of links, archive members, nesting depth, decompressed bytes,
+  compression ratio, image size and number of QR scans;
 - control characters and bidi overrides are shown as escapes (`‮`), and hosts, addresses and
   IPs are defanged (`evil[.]com`) in the text report and in JSON unless you pass `--raw`;
 - there is no network access (optional online lookups are planned as opt-in).
@@ -125,9 +139,14 @@ To update dependencies, edit `pyproject.toml` and regenerate the locks:
 |---|---|
 | **M1** ✅ | Intake, parsing, headers, authentication, server path, CLI JSON |
 | **M2** ✅ | Links, lookalike domains, HTML analysis, organisation config |
-| M3 | Attachments: types, macros, PDFs, archives, QR codes |
+| **M3** ✅ | Attachments: types, macros, PDFs, archives, QR codes |
 | M4 | YAML rules, scoring, verdict, IOC export |
 | M5 | Web UI, HTML/PDF report, hardening, v0.1.0 |
+
+## Third-party test files
+
+`tests/fixtures/oletools/` holds benign Office files from the oletools test suite (BSD
+license, see the README in that folder). Their macros were read before they were added.
 
 ## License
 

@@ -1,0 +1,30 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LAd01
+	for <reader@recipient.example>; Mon, 15 Jun 2026 10:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=cheap-mailer.example; dkim=none; dmarc=none header.from=cheap-mailer.example
+Received: from mail.cheap-mailer.example (mail.cheap-mailer.example [203.0.113.90])
+	by mx.recipient.example (Postfix) with ESMTPS id Ad01
+	for <reader@recipient.example>; Mon, 15 Jun 2026 10:00:05 +0000
+From: Bank <alerts@cheap-mailer.example>
+To: reader@recipient.example
+Subject: Statement
+Date: Mon, 15 Jun 2026 10:00:01 +0000
+Message-ID: <Ad01@cheap-mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix-boundary"
+
+--mix-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Your statement is attached.
+
+--mix-boundary
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="statement.pdf"
+
+PGh0bWw+PGJvZHk+PGgxPlNlY3VyZSBkb2N1bWVudDwvaDE+PGZvcm0gYWN0aW9uPSJodHRwczov
+L2NvbGxlY3QuY2hlYXAtbWFpbGVyLmV4YW1wbGUvcCIgbWV0aG9kPSJwb3N0Ij48aW5wdXQgbmFt
+ZT0iZW1haWwiPjxpbnB1dCB0eXBlPSJwYXNzd29yZCIgbmFtZT0icHciPjwvZm9ybT48L2JvZHk+
+PC9odG1sPg==
+--mix-boundary--

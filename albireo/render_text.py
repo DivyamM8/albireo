@@ -26,6 +26,37 @@ def _duration(seconds: float | None) -> str:
     )
 
 
+def _attachment(w, att: dict[str, Any], indent: str) -> None:
+    name = show(att.get("name") or att.get("label") or "?")
+    inline = " (inline)" if att.get("inline") else ""
+    size = f"{att['size']:,} bytes" if att.get("size") is not None else "size unknown"
+    w(f"{indent}{name}{inline}  {size}  real type: {att.get('detected_type', 'not read')}")
+    if att.get("sha256"):
+        w(f"{indent}  sha256 {att['sha256']}")
+    if att.get("categories"):
+        w(f"{indent}  risky: {', '.join(att['categories'])}")
+    office = att.get("office")
+    if office:
+        bits = [k for k in ("vba_macros", "xlm_macros", "encrypted") if office.get(k)]
+        if office.get("autoexec"):
+            bits.append("runs on open: " + ", ".join(show(a) for a in office["autoexec"]))
+        if office.get("event_handlers"):
+            bits.append("event macros: " + ", ".join(show(a) for a in office["event_handlers"]))
+        if bits:
+            w(f"{indent}  office: {'; '.join(bits)}")
+    pdf = att.get("pdf")
+    if pdf and pdf.get("flags"):
+        w(f"{indent}  pdf: {', '.join(pdf['flags'])}")
+    for text in att.get("qr_codes") or (pdf or {}).get("qr_codes") or []:
+        w(f"{indent}  QR code: {show(text)}")
+    archive = att.get("archive")
+    if archive:
+        extra = " (password-protected)" if archive.get("encrypted") else ""
+        w(f"{indent}  archive: {archive['member_count']} file(s){extra}")
+        for member in (att.get("members") or [])[:20]:
+            _attachment(w, member, indent + "    ")
+
+
 def render(report: dict[str, Any]) -> str:
     out: list[str] = []
     w = out.append
@@ -90,6 +121,12 @@ def render(report: dict[str, Any]) -> str:
         name = f"  {show(p['filename'])}" if p["filename"] else ""
         size = f"  {p['size']:,} bytes" if p["size"] is not None else ""
         w(f"  {p['path']:<6} {p['content_type']}{name}{size}")
+    w("")
+
+    attachments = report["attachments"]
+    w(f"Attachments ({len(attachments)})")
+    for att in attachments:
+        _attachment(w, att, indent="  ")
     w("")
 
     links = report["links"]

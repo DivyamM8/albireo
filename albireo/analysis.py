@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from albireo import __version__
+from albireo.core.attachments import analyze_attachments
 from albireo.core.auth import analyze_auth
 from albireo.core.content import analyze_content
 from albireo.core.headers import analyze_headers
@@ -45,11 +46,12 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
         "reply_to": [a["domain"] for a in identity["reply_to"]],
         "return_path": [identity["return_path"]["domain"]] if identity["return_path"] else [],
     }
+    attachments, attachment_signals, attachment_links = analyze_attachments(parsed, options.limits)
     content, content_signals = analyze_content(
-        parsed, header_domains, options.org_domains, options.limits
+        parsed, header_domains, options.org_domains, options.limits, attachment_links
     )
 
-    signals = header_signals + auth_signals + route_signals + content_signals
+    signals = header_signals + auth_signals + route_signals + attachment_signals + content_signals
     if parsed.limits_hit:
         signals.append(
             Signal(
@@ -79,6 +81,7 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
         "authentication": auth,
         "route": route,
         "parts": [p.to_dict() for p in parsed.parts],
+        "attachments": attachments,
         "links": content["links"],
         "html": content["html"],
         "language": content["language"],

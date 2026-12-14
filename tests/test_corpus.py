@@ -17,14 +17,23 @@ def _analyze(sample: Sample, options):
     return analyze_bytes(sample.raw, evidence, options)
 
 
+def _committed(sample: Sample) -> Sample:
+    return replace(sample, raw=(SAMPLES_DIR / f"{sample.name}.eml").read_bytes())
+
+
 @pytest.mark.parametrize("sample", SAMPLES, ids=lambda s: s.name)
 def test_expected_signals(sample: Sample, options):
-    ids = {s["id"] for s in _analyze(sample, options)["signals"]}
+    # The committed file is what users try, so that is what is checked.
+    ids = {s["id"] for s in _analyze(_committed(sample), options)["signals"]}
     assert sample.expect <= ids, f"missing: {sorted(sample.expect - ids)}"
     assert not (sample.forbid & ids), f"unexpected: {sorted(sample.forbid & ids)}"
 
 
 @pytest.mark.parametrize("sample", SAMPLES, ids=lambda s: s.name)
-def test_committed_samples_match_generator(sample: Sample):
-    path = SAMPLES_DIR / f"{sample.name}.eml"
-    assert path.read_bytes() == sample.raw, "run: python tests/corpus/generate.py"
+def test_committed_samples_match_generator(sample: Sample, options):
+    committed = _committed(sample)
+    if sample.deterministic:
+        assert committed.raw == sample.raw, "run: python tests/corpus/generate.py"
+    else:  # compressed content differs between zlib builds; compare what Albireo finds
+        signals = [_analyze(s, options)["signals"] for s in (committed, sample)]
+        assert [x["id"] for x in signals[0]] == [x["id"] for x in signals[1]]

@@ -1,0 +1,99 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LQr01
+	for <reader@recipient.example>; Mon, 18 Jun 2026 10:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=cheap-mailer.example; dkim=none; dmarc=none header.from=cheap-mailer.example
+Received: from mail.cheap-mailer.example (mail.cheap-mailer.example [203.0.113.90])
+	by mx.recipient.example (Postfix) with ESMTPS id Qr01
+	for <reader@recipient.example>; Mon, 18 Jun 2026 10:00:05 +0000
+From: Security <security@cheap-mailer.example>
+To: reader@recipient.example
+Subject: MFA reset
+Date: Mon, 18 Jun 2026 10:00:01 +0000
+Message-ID: <Qr01@cheap-mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix-boundary"
+
+--mix-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Scan the code with your phone to verify your account within 24 hours.
+
+--mix-boundary
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename="qr.png"
+Content-ID: <qr@x>
+
+iVBORw0KGgoAAAANSUhEUgAAASgAAAEoCAAAAADObDPFAAAEUUlEQVR4nO3dzYrbMBhA0Unp+7/y
+dJWNQeh8sjOl9J5NqSc/5qKFsBX59f0V8etvn8C/olCoUKhQqFCoUKhQqFCoUKhQqFCoUKhQqFCo
+UKhQqFCoUKhQqFCoUKhQqFCoUKhQqFCoUKhQqFCoUKhQ6PfuBa/DD96tu3otXqfHd6+b2p1vIwoV
+ChUKFQoVChUKFQpt51Fvuh79Oo+5/v/78u/1ddN176v3nZ7vSiMKFQoVChUKFQoVChUK8TzqbTXv
+WM1b7l5Xus67pvOt6fmuNKJQoVChUKFQoVChUKHQeB51ajV/Wv399L7gpzSiUKFQoVChUKFQoVCh
+0MfnUXo9aPW6n54vrTSiUKFQoVChUKFQoVCh0HgeNZ3PTK8/6XxK1zU9Nf9qRKFCoUKhQqFCoUKh
+QiGeR53+Dm63Hmq3Tvz0/afnu9KIQoVChUKFQoVChUKFQq+ful+2+t3e9H3X9//Ufb9GFCoUKhQq
+FCoUKhQqFOL9o+5eH9p97srue3am+1StNKJQoVChUKFQoVChUKHQ9nrUbr6i85zp66Z2n3N3PtWI
+QoVChUKFQoVChUKFQo/f19P50+790/t+0+tlV82jHlIoVChUKFQoVChUKDReZ767jvTUPuJ6HWx1
+fLp+facRhQqFCoUKhQqFCoUKhcbro74W/7+7Xmn1OdPrStN9qLqv97BCoUKhQqFCoUKhQqHtPErv
+l02f/7Kbv+zmWXfv003XqzeiUKFQoVChUKFQoVCh0GPPKd6t89brWTof253X3fuGV40oVChUKFQo
+VChUKFQoxL/XO/1d3vU4n9jiuF7PenrfqUYUKhQqFCoUKhQqFCoUenw/89N1TLv14KffN33ezEoj
+ChUKFQoVChUKFQoVCvG+B3r9Z7f+/PTvp9eddt/TPOphhUKFQoVChUKFQoVC4/t61+M7p/Ou0/uA
+el9xet+xEYUKhQqFCoUKhQqFCoWOf683XQ++et31+O7zpvMu3U9qpxGFCoUKhQqFCoUKhQqFPn49
+6m36+7zp50y/f6oRhQqFCoUKhQqFCoUKhfh6lB6/2l1n2n3v6Tr13fevvm+lEYUKhQqFCoUKhQqF
+CoV4P/Op1f2/6f6Zd9dJrY63f9SHFAoVChUKFQoVChUKPbYP59vd+336eXf3qWo/8w8pFCoUKhQq
+FCoUKhTiedTb9L7Y9Hkwu/dNz2t3fqoRhQqFCoUKhQqFCoUKhcbzqKnVPOjuc2RW37P6/N3xnUYU
+KhQqFCoUKhQqFCoU+vg8SvfRnO7HOd1n6u7vDhtRqFCoUKhQqFCoUKhQ6Hjfg+nrT/clV6fPMW7/
+qIcVChUKFQoVChUKFQo9/ny91ft0nqO/59P1UHefO/PWiEKFQoVChUKFQoVChUL8fL3/XSMKFQoV
+ChUKFQoVChUKFQoVChUKFQoVChUKFQoVChUKFQoVChUKFQoVChUKFQoVChUKFQoVChUKFQoVChUK
+/QFggcphxzJyHQAAAABJRU5ErkJggg==
+
+--mix-boundary
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="MFA-instructions.pdf"
+
+JVBERi0xLjQKJSBjcmVhdGVkIGJ5IFBpbGxvdyBQREYgZHJpdmVyCjMgMCBvYmo8PAovVHlwZSAv
+Q2F0YWxvZwovUGFnZXMgNCAwIFIKPj5lbmRvYmoKNCAwIG9iajw8Ci9UeXBlIC9QYWdlcwovQ291
+bnQgMQovS2lkcyBbIDEgMCBSIF0KPj5lbmRvYmoKNSAwIG9iajw8Ci9UeXBlIC9YT2JqZWN0Ci9T
+dWJ0eXBlIC9JbWFnZQovV2lkdGggMjY0Ci9IZWlnaHQgMjY0Ci9GaWx0ZXIgL0RDVERlY29kZQov
+Qml0c1BlckNvbXBvbmVudCA4Ci9Db2xvclNwYWNlIC9EZXZpY2VHcmF5Ci9MZW5ndGggMTY2NAo+
+PnN0cmVhbQr/2P/gABBKRklGAAEBAAABAAEAAP/bAEMACAYGBwYFCAcHBwkJCAoMFA0MCwsMGRIT
+DxQdGh8eHRocHCAkLicgIiwjHBwoNyksMDE0NDQfJzk9ODI8LjM0Mv/AAAsIAQgBCAEBEQD/xAAf
+AAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEF
+EiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJ
+SlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3
+uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/2gAIAQEAAD8A9/oooooo
+oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+ooooooooooooooooooooooooooooooooooooooooooooooooooooor4Aoooooor7/oor4Ar7/oor
+4Ar7/r4Ar7/r4Aoooooor7/ooooooor4Ar7/AKKKKK+AK+/6K+AKK+/6K+AKK+/6+AK+/wCvgCvv
++iiiivgCvv8Aooooooor4Ar7/r4Aoor7/r4Ar7/or4Ar7/or4Ar7/oooor4Ar7/r4Aoor7/r4Ar7
+/ooooooor4Ar7/r4Aoor7/r4Ar7/AK+AK+/6+AK+/wCvgCivv+iiivgCvv8Ar4Aoor7/AK+AK+/6
+KKKKKKK+AK+/6+AKKK+/6+AK+/6+AK+/6K+AK+/6KKK+AK+/6+AK+/6+AKKK+/6+AK+/6KKKKKKK
++AK+/wCiiiivgCvv+ivgCivv+iivgCvv+vgCvv8Ar4Ar7/oooor4Ar7/AKKKKKKKK+AKKKKKKK+/
+6+AK+/6+AK+/6+AK+/6+AK+/6+AK+/6+AKKKKKKK+/6KKKKKKKKKKKKKKKK+AK+/6+AKK+/6+AKK
++/6KKKKKKKKKKKKKKKK+AKK+/wCiivgCiivv+vgCivv+vgCiiivv+iiivgCivv8Aooooooooooor
+4Aoor7/oor4Ar7/or4Aor7/r4Ar7/r4Ar7/r4Ar7/r4Aoooor7/oooooooor4Aor7/or4Ar7/r4A
+r7/r4Aor7/oooor4Aoooor7/AK+AK+/6+AKK+/6KKKKKKK+AK+/6+AK+/wCivgCvv+vgCivv+vgC
+iivv+ivgCivv+ivgCvv+vgCvv+ivgCvv+iiiiiiiiiivgCvv+ivgCvv+ivgCiivv+iiivgCvv+vg
+Civv+iiivgCvv+iiiiiiivgCivv+ivgCivv+vgCvv+vgCiivv+iivgCivv8Aor4Ar7/oor4Ar7/o
+ooooooor4Ar7/or4Ar7/AKK+AK+/6KKKKKKK+AK+/wCiivgCiivv+vgCivv+iiiiiiivgCvv+vgC
+ivv+iivgCvv+ivgCivv+iiiivgCiivv+vgCivv8Ar4Ar7/ooooooor4Ar7/oor4Aoor7/r4Ar7/o
+r4Aooooooooor7/r4Ar7/ooooooooooooooooor4Ar7/AKK+AKKK+/6K+AK+/wCiivgCvv8Aoooo
+ooooooor4Aoooooor7/r4Aooor7/AK+AK+/6K+AK+/6+AK+/6+AK+/6KK+AK+/6KKKKKKK+AK+/6
+KKKK+AK+/wCvgCivv+iiivgCiivv+iivgCvv+iiiiiiiiiiivgCvv+vgCiivv+vgCvv+ivgCvv8A
+or4Aoooooooor7/r4Aor7/oooooooor4Ar7/AK+AKKK+/wCvgCvv+iivgCivv+iivgCiiivv+iii
+vgCivv8Aooooooor4Ar7/r4Aoor7/r4Ar7/or4Ar7/or4Ar7/oor4Ar7/ooor4Aor7/r4Ar7/ooo
+oooor4Ar7/oooor4Ar7/AK+AKKK+/wCiiiivgCivv+vgCivv+iivgCvv+iiiiiiivgCiiiiiivv+
+vgCiivv+vgCvv+ivgCiiivv+ivgCvv8Aor4Ar7/ooooooooooooooooooooooooooooooooooooo
+oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+oooooooooooooooooooooor/2QplbmRzdHJlYW0KZW5kb2JqCjEgMCBvYmo8PAovUmVzb3VyY2Vz
+IDw8Ci9Qcm9jU2V0IFsgL1BERiAvSW1hZ2VCIF0KL1hPYmplY3QgPDwKL2ltYWdlIDUgMCBSCj4+
+Cj4+Ci9NZWRpYUJveCBbIDAgMCAyNjQuMCAyNjQuMCBdCi9Db250ZW50cyAyIDAgUgovVHlwZSAv
+UGFnZQovUGFyZW50IDQgMCBSCj4+ZW5kb2JqCjIgMCBvYmo8PAovTGVuZ3RoIDQ3Cj4+c3RyZWFt
+CnEgMjY0LjAwMDAwMCAwIDAgMjY0LjAwMDAwMCAwIDAgY20gL2ltYWdlIERvIFEKCmVuZHN0cmVh
+bQplbmRvYmoKNiAwIG9iajw8Ci9DcmVhdGlvbkRhdGUgKEQ6MjAyNjEyMTQxMzIxMjhaKQovTW9k
+RGF0ZSAoRDoyMDI2MTIxNDEzMjEyOFopCj4+ZW5kb2JqCnhyZWYKMCA3CjAwMDAwMDAwMDAgNjU1
+MzYgZiAKMDAwMDAwMTk3NSAwMDAwMCBuIAowMDAwMDAyMTM3IDAwMDAwIG4gCjAwMDAwMDAwNDAg
+MDAwMDAgbiAKMDAwMDAwMDA4NyAwMDAwMCBuIAowMDAwMDAwMTQ0IDAwMDAwIG4gCjAwMDAwMDIy
+MzIgMDAwMDAgbiAKdHJhaWxlcgo8PAovUm9vdCAzIDAgUgovU2l6ZSA3Ci9JbmZvIDYgMCBSCj4+
+CnN0YXJ0eHJlZgoyMzE0CiUlRU9G
+--mix-boundary--
