@@ -1,0 +1,10 @@
+id: ATT-001
+title: Program attached
+description: Executables have no business arriving by email.
+severity: high
+score: 50
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.executable

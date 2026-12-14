@@ -1,0 +1,7 @@
+id: ATT-013
+title: Part of an attachment could not be analysed
+description: Damaged files are sometimes malformed on purpose to break scanners.
+severity: info
+score: 5
+when:
+  signal: attachment.parse_error

@@ -1,0 +1,8 @@
+id: HDR-009
+title: Bounce address on a different domain
+description: >-
+  Mailing services use their own bounce domains, so this only adds a little weight.
+severity: info
+score: 3
+when:
+  signal: header.return_path.domain_mismatch

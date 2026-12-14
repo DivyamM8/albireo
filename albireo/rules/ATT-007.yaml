@@ -1,0 +1,9 @@
+id: ATT-007
+title: OneNote file attached
+description: OneNote files have been used to hide scripts behind fake buttons.
+severity: medium
+score: 30
+mitre:
+- T1566.001
+when:
+  signal: attachment.onenote

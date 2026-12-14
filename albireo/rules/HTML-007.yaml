@@ -1,0 +1,7 @@
+id: HTML-007
+title: Embedded frames or objects
+description: Frames and objects load other content inside the email.
+severity: low
+score: 10
+when:
+  signal: html.embedded_content

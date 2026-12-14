@@ -1,0 +1,7 @@
+id: HDR-015
+title: The Date header is not a valid date
+description: A malformed Date suggests hand-made or broken mail.
+severity: low
+score: 5
+when:
+  signal: header.date.unparseable

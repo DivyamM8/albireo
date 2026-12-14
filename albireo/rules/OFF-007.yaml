@@ -1,0 +1,9 @@
+id: OFF-007
+title: Macros attached to events
+description: Event macros run on clicks or changes; some events fire automatically.
+severity: low
+score: 10
+mitre:
+- T1204.002
+when:
+  signal: attachment.office.event_macros

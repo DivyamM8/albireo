@@ -1,0 +1,7 @@
+id: HTML-002
+title: The email contains a form
+description: Forms in email send typed data directly to a server.
+severity: medium
+score: 20
+when:
+  signal: html.form

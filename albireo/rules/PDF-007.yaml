@@ -1,0 +1,7 @@
+id: PDF-007
+title: PDF with rich media
+description: Flash and media content has a long exploit history.
+severity: low
+score: 10
+when:
+  signal: attachment.pdf.rich_media

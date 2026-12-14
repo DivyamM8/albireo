@@ -1,0 +1,9 @@
+id: HDR-007
+title: Replies go to a different domain
+description: >-
+  A Reply-To on another domain sends the victim's answer to the attacker. Mailing lists do this
+  too, so it is moderate on its own.
+severity: medium
+score: 15
+when:
+  signal: header.reply_to.domain_mismatch

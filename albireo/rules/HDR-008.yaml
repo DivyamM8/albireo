@@ -1,0 +1,11 @@
+id: HDR-008
+title: Replies are diverted to a free mailbox
+description: >-
+  An organisation sender whose replies go to Gmail or Outlook.com is a classic business email
+  compromise pattern.
+severity: high
+score: 20
+mitre:
+- T1534
+when:
+  signal: header.reply_to.freemail

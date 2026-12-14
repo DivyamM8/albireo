@@ -1,0 +1,9 @@
+id: AUTH-011
+title: No DMARC protection
+description: Without DMARC the sender domain can be spoofed more easily.
+severity: info
+score: 3
+when:
+  any:
+  - signal: auth.dmarc.none
+  - signal: auth.dmarc.absent

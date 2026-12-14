@@ -1,0 +1,12 @@
+id: AUTH-007
+title: Forged authentication results
+description: >-
+  A lower Authentication-Results header claims a pass the receiving server did not record. Only
+  the sender could have written it, to fool readers and tools.
+severity: critical
+score: 50
+decisive: true
+mitre:
+- T1656
+when:
+  signal: auth.results.conflicting

@@ -1,0 +1,9 @@
+id: AUTH-001
+title: DMARC failed
+description: The sender domain's owner says mail that fails DMARC is not theirs.
+severity: high
+score: 35
+mitre:
+- T1566
+when:
+  signal: auth.dmarc.fail

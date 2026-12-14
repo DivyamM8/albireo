@@ -1,0 +1,11 @@
+id: DOM-003
+title: A domain imitates your organisation
+description: >-
+  Someone registered a domain that looks like yours: typical for CEO fraud and invoice fraud
+  against your staff.
+severity: critical
+score: 60
+mitre:
+- T1656
+when:
+  signal: domain.lookalike_own

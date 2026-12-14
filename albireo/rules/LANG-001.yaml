@@ -1,0 +1,7 @@
+id: LANG-001
+title: Urgent language
+description: Pressure to act now stops people from thinking twice.
+severity: low
+score: 8
+when:
+  signal: language.urgency

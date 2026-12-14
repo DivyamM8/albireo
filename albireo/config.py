@@ -8,6 +8,9 @@ Example::
     [authentication]
     trusted_authserv_ids = ["mx.northwind-books.example"]
 
+    [rules]
+    directory = "~/albireo-rules"   # extra rules; relative paths start at this file
+
 Command-line options add to these lists; they never replace them.
 """
 
@@ -27,6 +30,7 @@ _DOMAIN = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+
 _SCHEMA: dict[str, set[str]] = {
     "organisation": {"domains"},
     "authentication": {"trusted_authserv_ids"},
+    "rules": {"directory"},
 }
 
 
@@ -34,6 +38,7 @@ _SCHEMA: dict[str, set[str]] = {
 class Config:
     org_domains: tuple[str, ...] = ()
     trusted_authserv_ids: tuple[str, ...] = ()
+    rules_dir: Path | None = None
     source: str | None = None
 
 
@@ -82,7 +87,11 @@ def load_config(path: Path | None = None) -> Config:
             raise ConfigError(f"{path}: [{section}] {key} must be a list of strings")
         return value
 
+    rules_dir = data.get("rules", {}).get("directory")
+    if rules_dir is not None and not isinstance(rules_dir, str):
+        raise ConfigError(f"{path}: [rules] directory must be a path")
     return Config(
+        rules_dir=(path.parent / Path(rules_dir).expanduser()) if rules_dir else None,
         org_domains=tuple(parse_org_domain(d) for d in string_list("organisation", "domains")),
         trusted_authserv_ids=tuple(
             s.strip().lower() for s in string_list("authentication", "trusted_authserv_ids")

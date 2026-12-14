@@ -1,0 +1,9 @@
+id: ARC-003
+title: Archives nested too deep
+description: Deep nesting hides files from scanners that stop after a few levels.
+severity: medium
+score: 30
+mitre:
+- T1027
+when:
+  signal: attachment.archive_nested_too_deep

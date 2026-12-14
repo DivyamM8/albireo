@@ -1,0 +1,7 @@
+id: LANG-003
+title: Talks about payments or bank details
+description: Payment changes and gift cards are the core of invoice and CEO fraud.
+severity: low
+score: 8
+when:
+  signal: language.payment

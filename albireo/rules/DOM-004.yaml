@@ -1,0 +1,11 @@
+id: DOM-004
+title: A brand name is used inside an unrelated domain
+description: >-
+  paypal.com.account-review.example or login-microsoft.example put a brand in a domain the brand
+  does not own.
+severity: medium
+score: 20
+mitre:
+- T1566.002
+when:
+  signal: domain.brand_in_name

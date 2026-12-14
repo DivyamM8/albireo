@@ -1,0 +1,9 @@
+id: PDF-006
+title: PDF hides keywords
+description: /J#61vaScript exists only to evade scanners.
+severity: high
+score: 30
+mitre:
+- T1027
+when:
+  signal: attachment.pdf.obfuscated_names

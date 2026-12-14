@@ -1,0 +1,7 @@
+id: HTML-008
+title: HTML changes where relative links go
+description: A <base> element can redirect every relative link at once.
+severity: low
+score: 10
+when:
+  signal: html.base_href

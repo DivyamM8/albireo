@@ -1015,6 +1015,34 @@ def clean_attachment() -> Sample:
     )
 
 
+# Expected verdict of each sample with the built-in rules.
+EXPECTED_VERDICTS = {
+    "legit_newsletter": "clean",
+    "display_name_spoof": "malicious",
+    "bec_reply_to": "suspicious",
+    "auth_fail": "malicious",
+    "forged_auth_results": "malicious",
+    "route_anomalies": "malicious",
+    "minimal_headers": "suspicious",
+    "hostile_subject": "clean",
+    "lookalike_sender": "malicious",
+    "homoglyph_sender": "malicious",
+    "link_tricks": "malicious",
+    "rewritten_links": "malicious",
+    "html_tricks": "malicious",
+    "own_org_lookalike": "malicious",
+    "attachment_executables": "malicious",
+    "attachment_disguised": "malicious",
+    "html_smuggling": "malicious",
+    "archives": "malicious",
+    "quishing": "malicious",
+    "pdf_tricks": "malicious",
+    "office_macros": "malicious",
+    "remote_template": "malicious",
+    "clean_attachment": "clean",
+}
+
+
 def all_samples() -> list[Sample]:
     return [
         legit_newsletter(),

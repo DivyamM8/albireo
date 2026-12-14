@@ -1,0 +1,8 @@
+id: HDR-013
+title: The message has no Message-ID
+description: >-
+  Almost every mail server adds a Message-ID. Missing ones point to hand-made or bulk-sent mail.
+severity: low
+score: 5
+when:
+  signal: header.message_id.missing

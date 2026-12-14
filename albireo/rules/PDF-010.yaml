@@ -1,0 +1,11 @@
+id: PDF-010
+title: PDF runs JavaScript on open
+description: JavaScript triggered automatically when the PDF opens.
+severity: high
+score: 20
+mitre:
+- T1566.001
+when:
+  all:
+  - signal: attachment.pdf.javascript
+  - signal: attachment.pdf.auto_action

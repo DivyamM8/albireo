@@ -1,0 +1,8 @@
+id: HDR-011
+title: Sent from a free mailbox
+description: >-
+  Anyone can create a free mailbox. On its own this is normal for private senders.
+severity: low
+score: 5
+when:
+  signal: header.from.freemail

@@ -1,0 +1,7 @@
+id: LANG-002
+title: Asks to sign in or confirm details
+description: Requests to verify an account are the core of credential phishing.
+severity: low
+score: 10
+when:
+  signal: language.credentials

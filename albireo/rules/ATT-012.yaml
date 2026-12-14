@@ -1,0 +1,9 @@
+id: ATT-012
+title: File content does not match its extension
+description: A .pdf that is really HTML or a program is disguised on purpose.
+severity: medium
+score: 30
+mitre:
+- T1036.008
+when:
+  signal: attachment.type_mismatch

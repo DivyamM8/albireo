@@ -1,0 +1,11 @@
+id: HDR-005
+title: Display name mentions a brand the address does not belong to
+description: >-
+  "PayPal Support" <x@gmail.com>: readers see the name, not the address. Brands send from their
+  own domains.
+severity: high
+score: 30
+mitre:
+- T1656
+when:
+  signal: header.display_name.brand_mismatch

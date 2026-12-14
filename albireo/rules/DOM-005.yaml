@@ -1,0 +1,11 @@
+id: DOM-005
+title: A domain mixes alphabets
+description: >-
+  Mixing Latin with Cyrillic or Greek letters in one label is almost always done to imitate
+  a real domain.
+severity: high
+score: 40
+mitre:
+- T1656
+when:
+  signal: domain.mixed_script

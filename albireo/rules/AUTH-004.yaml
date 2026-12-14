@@ -1,0 +1,9 @@
+id: AUTH-004
+title: DKIM signature failed
+description: >-
+  A DKIM signature that does not verify means the message changed after signing, or the signature
+  was faked.
+severity: medium
+score: 15
+when:
+  signal: auth.dkim.fail

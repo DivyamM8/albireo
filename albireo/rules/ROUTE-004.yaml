@@ -1,0 +1,7 @@
+id: ROUTE-004
+title: No Received headers
+description: Real delivered mail passes through servers that add Received headers.
+severity: low
+score: 10
+when:
+  signal: received.missing

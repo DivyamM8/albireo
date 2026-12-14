@@ -1,0 +1,12 @@
+id: AUTH-009
+title: Fully authenticated sender
+description: >-
+  DMARC passed and DKIM is aligned: the message really comes from the domain in From. That domain
+  can still be the attacker's own, so this only lowers the score a little.
+severity: info
+score: -10
+when:
+  all:
+  - signal: auth.dmarc.pass
+  - not:
+      signal: auth.dkim.unaligned

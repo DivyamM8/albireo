@@ -1,0 +1,8 @@
+id: URL-010
+title: Link host uses non-ASCII characters
+description: >-
+  Internationalised domain names are legitimate but also used for homoglyph attacks.
+severity: low
+score: 10
+when:
+  signal: url.idn_host

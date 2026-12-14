@@ -1,0 +1,10 @@
+id: ATT-003
+title: Disk image attached
+description: .iso and .vhd files carry programs past Mark-of-the-Web protections.
+severity: high
+score: 35
+mitre:
+- T1566.001
+- T1553.005
+when:
+  signal: attachment.disk_image

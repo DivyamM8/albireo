@@ -15,8 +15,10 @@ from albireo.core.headers import analyze_headers
 from albireo.core.intake import Evidence, take_in
 from albireo.core.parse import parse_email
 from albireo.core.received import analyze_route
+from albireo.iocs import extract_iocs
 from albireo.limits import DEFAULT_LIMITS, Limits
 from albireo.model import Signal
+from albireo.scoring import RuleSet, load_rules, score
 
 REPORT_SCHEMA_VERSION = 1
 
@@ -27,6 +29,7 @@ class AnalysisOptions:
     trusted_authserv_ids: tuple[str, ...] = ()
     org_domains: tuple[str, ...] = ()
     config_source: str | None = None
+    rules: RuleSet | None = None  # None: the built-in rules
     now: datetime | None = None  # fixed clock for tests
 
 
@@ -61,7 +64,10 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
             )
         )
 
-    return {
+    signal_dicts = [s.to_dict() for s in signals]
+    verdict = score(signal_dicts, options.rules or load_rules())
+
+    report = {
         "tool": "albireo",
         "version": __version__,
         "schema_version": REPORT_SCHEMA_VERSION,
@@ -87,9 +93,11 @@ def analyze_bytes(data: bytes, evidence: Evidence, options: AnalysisOptions) -> 
         "language": content["language"],
         "parser_defects": parsed.defects,
         "limits_hit": parsed.limits_hit,
-        "signals": [s.to_dict() for s in signals],
-        "verdict": None,  # scoring arrives in milestone M4
+        "signals": signal_dicts,
+        "verdict": verdict,
     }
+    report["iocs"] = extract_iocs(report, options.org_domains)
+    return report
 
 
 def analyze_file(

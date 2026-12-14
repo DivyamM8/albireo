@@ -1,0 +1,9 @@
+id: OFF-005
+title: Encrypted Office document
+description: Encryption hides the content from scanners.
+severity: low
+score: 15
+mitre:
+- T1027.013
+when:
+  signal: attachment.office.encrypted

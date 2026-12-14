@@ -1,0 +1,9 @@
+id: HTML-003
+title: The email contains script
+description: >-
+  Mail clients block script; its presence suggests a page meant to be opened elsewhere or an
+  attempt to exploit a client.
+severity: medium
+score: 20
+when:
+  signal: html.script

@@ -1,0 +1,8 @@
+id: ARC-004
+title: Archive format that was not checked
+description: >-
+  RAR, 7z and CAB archives are not listed yet, so their contents are unknown.
+severity: low
+score: 10
+when:
+  signal: attachment.archive_unlisted

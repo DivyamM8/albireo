@@ -1,0 +1,9 @@
+id: HDR-016
+title: The Date is later than the delivery
+description: >-
+  A Date after the delivery time is forged or comes from a badly wrong clock; attackers set
+  future dates to stay at the top of the inbox.
+severity: medium
+score: 15
+when:
+  signal: header.date.future

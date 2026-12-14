@@ -1,0 +1,7 @@
+id: HDR-010
+title: Message-ID made on a different domain
+description: Message-IDs are often made by the sending service. Weak on its own.
+severity: info
+score: 3
+when:
+  signal: header.message_id.domain_mismatch

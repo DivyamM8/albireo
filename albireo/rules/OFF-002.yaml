@@ -1,0 +1,10 @@
+id: OFF-002
+title: Spreadsheet with Excel 4 macros
+description: Excel 4 macros are an old format kept alive mostly by malware.
+severity: high
+score: 35
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.office.xlm_macros

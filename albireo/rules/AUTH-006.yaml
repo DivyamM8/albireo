@@ -1,0 +1,8 @@
+id: AUTH-006
+title: Only untrusted authentication results
+description: >-
+  Authentication results exist but none comes from the trusted receiving server.
+severity: low
+score: 10
+when:
+  signal: auth.results.untrusted_only

@@ -1,0 +1,7 @@
+id: HDR-014
+title: The message has no Date
+description: Normal mail software always sets a Date.
+severity: low
+score: 5
+when:
+  signal: header.date.missing

@@ -1,0 +1,7 @@
+id: PDF-008
+title: PDF with XFA form
+description: XFA forms can carry scripts.
+severity: low
+score: 10
+when:
+  signal: attachment.pdf.xfa_form

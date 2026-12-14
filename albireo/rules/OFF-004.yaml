@@ -1,0 +1,10 @@
+id: OFF-004
+title: Macro code uses malware-like commands
+description: >-
+  Shell, CreateObject, downloads and code hiding are typical of malicious macros.
+severity: high
+score: 35
+mitre:
+- T1204.002
+when:
+  signal: attachment.office.suspicious_macro

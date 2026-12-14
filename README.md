@@ -7,9 +7,9 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
 > into a gold star and a blue one. A phishing email works the same way: it looks like one sender until
 > you inspect it.
 
-**Status:** early development (milestone M3 of 5). Not ready for production use.
+**Status:** early development (milestone M4 of 5). Not ready for production use.
 
-## What works today (M1–M3)
+## What works today (M1–M4)
 
 - **Intake:** reads the file within a size limit and refuses devices, pipes and folders. It computes
   the SHA-256 and stores a read-only evidence copy (`<sha256>.eml`, mode 0444).
@@ -49,8 +49,13 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
   - SHA-256, SHA-1 and MD5 of every file.
 - **Output:** a text report (every value escaped and defanged) or the full JSON report.
 
-Each check emits **signals**: facts with evidence and no hidden scoring. In M4, the readable rule
-files will turn signals into a verdict.
+- **Verdict:** clean, suspicious or malicious, with the score and the rules that matched shown at
+  the top of the report ("Why"). See [Rules and scoring](#rules-and-scoring).
+- **IOC export:** sender addresses and domains, link URLs and hosts, the origin IP and file
+  names and hashes, as CSV or JSON.
+
+Each check emits **signals**: facts with evidence. Readable rule files turn signals into points and
+a verdict; nothing is hidden.
 
 ## Quick start
 
@@ -68,13 +73,24 @@ Options:
 | Option | Meaning |
 |---|---|
 | `--json` | Print the full report as JSON, defanged (`evil[.]com`) and ASCII-only, so no control characters reach the terminal. |
-| `--raw` | With `--json`: keep the original values, for tools that need them (`"defanged": false` in the output). |
+| `--raw` | With `--json` or `--iocs`: keep the original values, for tools that need them (`"defanged": false` in the output). |
+| `--iocs FILE` | Also write the indicators to `FILE.csv` or `FILE.json`, defanged unless `--raw`. |
+| `--rules-dir DIR` | Extra rule folder (repeatable); see below. |
 | `--no-store` | Don't keep an evidence copy. |
 | `--evidence-dir DIR` | Where evidence copies go. Default: `$ALBIREO_DATA_DIR/evidence`, else `~/.local/share/albireo/evidence`. |
 | `--trusted-authserv-id ID` | Your receiving server's `Authentication-Results` identifier (repeatable). Without it, the topmost block is trusted. |
 | `--org-domain DOMAIN` | One of your organisation's domains, checked for lookalikes (repeatable). Added to the config file's list. |
 | `--config PATH` | Config file. Default: `$ALBIREO_CONFIG`, else `~/.config/albireo/config.toml`. |
 | `--max-size-mb N` | Largest file accepted (default 25). |
+
+Exit codes of `albireo analyze`: **0** clean, **1** suspicious, **3** malicious, **2** error. So a
+script can act on the verdict:
+
+```bash
+albireo analyze mail.eml --json > report.json; status=$?
+```
+
+`albireo rules` lists the rules in use (with any extra folders), and fails if one is invalid.
 
 ### Config file
 
@@ -85,10 +101,47 @@ domains = ["northwind-books.example"]
 
 [authentication]
 trusted_authserv_ids = ["mx.northwind-books.example"]
+
+[rules]
+directory = "~/albireo-rules"   # extra rules; a relative path starts at the config file
 ```
 
 Command-line options add to these lists. Unknown sections or keys are errors, so a typo cannot be
 silently ignored.
+
+## Rules and scoring
+
+The built-in rules are in [albireo/rules/](albireo/rules/), one YAML file per rule:
+
+```yaml
+id: AUTH-007
+title: Forged authentication results
+description: >-
+  A lower Authentication-Results header claims a pass the receiving server did not record.
+severity: critical        # info | low | medium | high | critical
+score: 50                 # points; negative points are reassuring
+decisive: true            # optional: malicious whatever the total score
+mitre: [T1656]            # optional
+when:                     # signal / all / any / not
+  signal: auth.results.conflicting
+```
+
+A condition can also match evidence (`evidence: {where: [from, reply_to]}`), require a number of
+occurrences (`min_count: 3`) or use a wildcard (`signal: "attachment.archive.*"`). Every signal a
+rule names must exist, so a typo is an error rather than a rule that never fires.
+
+The total of the matched rules is compared with the thresholds in `scoring.yaml` (suspicious from
+30, malicious from 70). A decisive rule (for example forged authentication results, a known
+EICAR test file or a file name that hides its real extension) makes the verdict malicious on its own.
+
+To tune the rules, make a folder and pass it with `--rules-dir` or `[rules] directory`:
+
+- a file with the same `id` as a built-in rule replaces it;
+- `id: AUTH-011` plus `enabled: false` turns a rule off;
+- a `scoring.yaml` with `thresholds:` changes the thresholds;
+- new ids add rules.
+
+Rule files are read with a safe YAML loader, limited to 64 KiB each and 1000 per folder.
 
 ## Which headers can be trusted?
 
@@ -140,7 +193,7 @@ To update dependencies, edit `pyproject.toml` and regenerate the locks:
 | **M1** ✅ | Intake, parsing, headers, authentication, server path, CLI JSON |
 | **M2** ✅ | Links, lookalike domains, HTML analysis, organisation config |
 | **M3** ✅ | Attachments: types, macros, PDFs, archives, QR codes |
-| M4 | YAML rules, scoring, verdict, IOC export |
+| **M4** ✅ | YAML rules, scoring, verdict, IOC export |
 | M5 | Web UI, HTML/PDF report, hardening, v0.1.0 |
 
 ## Third-party test files

@@ -1,0 +1,7 @@
+id: AUTH-002
+title: SPF failed
+description: The sending server is not allowed to send for the envelope domain.
+severity: medium
+score: 20
+when:
+  signal: auth.spf.fail

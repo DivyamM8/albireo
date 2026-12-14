@@ -1,0 +1,7 @@
+id: URL-009
+title: Link to an unusual port
+description: Unusual ports are uncommon for real websites.
+severity: info
+score: 5
+when:
+  signal: url.unusual_port

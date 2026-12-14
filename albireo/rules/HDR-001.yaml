@@ -1,0 +1,8 @@
+id: HDR-001
+title: The message has no From header
+description: >-
+  Every normal email names its sender. A missing From header hides who sent the message.
+severity: medium
+score: 20
+when:
+  signal: header.from.missing

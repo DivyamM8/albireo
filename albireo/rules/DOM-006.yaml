@@ -1,0 +1,17 @@
+id: DOM-006
+title: Your organisation is imitated and asked for money or a login
+description: >-
+  A domain impersonating your organisation together with payment or login requests is business
+  email compromise.
+severity: critical
+score: 40
+decisive: true
+mitre:
+- T1656
+- T1534
+when:
+  all:
+  - signal: domain.lookalike_own
+  - any:
+    - signal: language.payment
+    - signal: language.credentials

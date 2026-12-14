@@ -1,0 +1,16 @@
+id: AUTH-008
+title: Authentication fails for a known brand or your own domain
+description: >-
+  The From address uses a real brand's or your organisation's domain but the message fails authentication:
+  the domain is being spoofed.
+severity: critical
+score: 50
+decisive: true
+mitre:
+- T1656
+when:
+  all:
+  - any:
+    - signal: auth.dmarc.fail
+    - signal: auth.spf.fail
+  - signal: domain.known_brand_sender

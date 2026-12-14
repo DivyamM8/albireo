@@ -221,7 +221,7 @@ def _office(data, name, kind, label, part, ctx) -> dict[str, Any]:
     return found.to_dict()
 
 
-_PDF_MESSAGES = {
+PDF_MESSAGES = {
     "javascript": "A PDF contains JavaScript.",
     "auto_action": "A PDF runs an action automatically when opened or viewed.",
     "launch": "A PDF can launch a program or open a file.",
@@ -236,7 +236,7 @@ _PDF_MESSAGES = {
 def _pdf(data, label, part, ctx) -> dict[str, Any]:
     found = analyze_pdf(data, ctx.limits)
     for flag in found.flags:
-        ctx.group.add(f"attachment.pdf.{flag}", _PDF_MESSAGES[flag], {"attachment": label})
+        ctx.group.add(f"attachment.pdf.{flag}", PDF_MESSAGES[flag], {"attachment": label})
     if found.obfuscated_names:
         ctx.group.add(
             "attachment.pdf.obfuscated_names",

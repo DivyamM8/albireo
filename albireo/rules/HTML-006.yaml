@@ -1,0 +1,7 @@
+id: HTML-006
+title: Tracking pixel
+description: Common in marketing; tells the sender the email was opened.
+severity: info
+score: 3
+when:
+  signal: html.tracking_pixel

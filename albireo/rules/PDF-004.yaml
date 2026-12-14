@@ -1,0 +1,9 @@
+id: PDF-004
+title: PDF carries an embedded file
+description: Files inside PDFs bypass attachment filters.
+severity: medium
+score: 20
+mitre:
+- T1566.001
+when:
+  signal: attachment.pdf.embedded_file

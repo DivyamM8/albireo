@@ -1,0 +1,9 @@
+id: PDF-001
+title: PDF with JavaScript
+description: JavaScript in PDFs is rarely needed and often used for exploits.
+severity: high
+score: 30
+mitre:
+- T1566.001
+when:
+  signal: attachment.pdf.javascript

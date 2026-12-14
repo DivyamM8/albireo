@@ -57,6 +57,30 @@ def _attachment(w, att: dict[str, Any], indent: str) -> None:
             _attachment(w, member, indent + "    ")
 
 
+_WHY_LIMIT = 10
+
+
+def _verdict(w: Any, verdict: dict[str, Any]) -> None:
+    t = verdict["thresholds"]
+    w(
+        f"VERDICT: {verdict['verdict'].upper()}  (score {verdict['score']}; "
+        f"suspicious from {t['suspicious']}, malicious from {t['malicious']})"
+    )
+    if verdict["decisive_rules"]:
+        w("  Decisive: " + ", ".join(verdict["decisive_rules"]) + " (malicious whatever the score)")
+    rules = verdict["matched_rules"]
+    if rules:
+        w("  Why:")
+        for rule in rules[:_WHY_LIMIT]:
+            mark = "decisive" if rule["decisive"] else f"{rule['score']:+d}"
+            w(f"    {mark:>8}  {rule['id']:<9} {safe_display(rule['title'])}")
+        if len(rules) > _WHY_LIMIT:
+            w(f"    ... and {len(rules) - _WHY_LIMIT} more rules (see --json)")
+    else:
+        w("  No rule matched.")
+    w("")
+
+
 def render(report: dict[str, Any]) -> str:
     out: list[str] = []
     w = out.append
@@ -68,6 +92,7 @@ def render(report: dict[str, Any]) -> str:
     w(f"  Size      {ev['size']:,} bytes")
     w(f"  Stored    {ev['stored_path'] + ' (read-only)' if ev['stored_path'] else 'not stored'}")
     w("")
+    _verdict(w, report["verdict"])
     w("Message")
     w(f"  Subject      {show(msg['subject'] or '(none)')}")
     w(f"  From         {', '.join(_addr(a) for a in msg['from']) or '(none)'}")
@@ -159,5 +184,7 @@ def render(report: dict[str, Any]) -> str:
     w("")
     if report["settings"]["org_domains"]:
         w("Your organisation's domains: " + ", ".join(report["settings"]["org_domains"]))
-    w("Verdict: not scored yet (scoring arrives in milestone M4).")
+    iocs = report.get("iocs", [])
+    if iocs:
+        w(f"Indicators (IOCs): {len(iocs)}; export them with --iocs FILE.csv or FILE.json")
     return "\n".join(out) + "\n"

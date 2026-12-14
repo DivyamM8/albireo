@@ -1,0 +1,10 @@
+id: URL-008
+title: Link uses a dangerous scheme
+description: >-
+  file: and smb: links can open local files or leak Windows credentials to a remote server.
+severity: high
+score: 30
+mitre:
+- T1187
+when:
+  signal: url.unusual_scheme

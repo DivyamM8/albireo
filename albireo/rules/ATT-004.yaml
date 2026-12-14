@@ -1,0 +1,10 @@
+id: ATT-004
+title: Shortcut file attached
+description: .lnk and .url files can start commands.
+severity: high
+score: 40
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.shortcut

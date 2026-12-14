@@ -1,0 +1,7 @@
+id: ROUTE-003
+title: Long delay at one hop
+description: Queues happen, but long delays are also seen with botnet senders.
+severity: info
+score: 5
+when:
+  signal: received.long_delay

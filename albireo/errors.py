@@ -19,3 +19,7 @@ class EvidenceError(AlbireoError):
 
 class ConfigError(AlbireoError):
     """The configuration file is missing (when named explicitly) or invalid."""
+
+
+class RuleError(AlbireoError):
+    """A rule file or the scoring thresholds are invalid."""

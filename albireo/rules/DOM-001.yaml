@@ -1,0 +1,16 @@
+id: DOM-001
+title: Sender domain imitates a known brand
+description: >-
+  paypa1.com, rnicrosoft.com or apple.com with a Cyrillic letter: a domain registered to look
+  like a brand.
+severity: high
+score: 50
+mitre:
+- T1656
+when:
+  signal: domain.lookalike
+  evidence:
+    where:
+    - from
+    - reply_to
+    - return_path

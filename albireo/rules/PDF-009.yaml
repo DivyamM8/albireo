@@ -1,0 +1,7 @@
+id: PDF-009
+title: Encrypted PDF
+description: Encryption can hide content from scanners.
+severity: low
+score: 10
+when:
+  signal: attachment.pdf.encrypted

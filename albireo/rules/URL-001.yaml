@@ -1,0 +1,11 @@
+id: URL-001
+title: Link text shows a different domain than the link
+description: >-
+  The visible text shows one site, the link opens another. Some newsletters do this with tracking
+  links, so it is not decisive on its own.
+severity: medium
+score: 25
+mitre:
+- T1566.002
+when:
+  signal: url.text_mismatch

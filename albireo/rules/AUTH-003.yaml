@@ -1,0 +1,7 @@
+id: AUTH-003
+title: SPF soft-failed
+description: The domain owner marks this sending server as probably not theirs.
+severity: low
+score: 10
+when:
+  signal: auth.spf.softfail

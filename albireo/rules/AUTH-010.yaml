@@ -1,0 +1,7 @@
+id: AUTH-010
+title: DKIM passed only for another domain
+description: The signature belongs to a different domain than the one in From.
+severity: low
+score: 5
+when:
+  signal: auth.dkim.unaligned

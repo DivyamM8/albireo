@@ -1,0 +1,10 @@
+id: ATT-006
+title: Java program attached
+description: Java archives are a common remote-access-trojan carrier.
+severity: high
+score: 35
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.java

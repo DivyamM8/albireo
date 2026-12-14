@@ -1,0 +1,10 @@
+id: ARC-002
+title: Decompression bomb
+description: >-
+  An archive that expands to an enormous size is made to crash or exhaust scanners.
+severity: high
+score: 40
+mitre:
+- T1499
+when:
+  signal: attachment.archive_bomb

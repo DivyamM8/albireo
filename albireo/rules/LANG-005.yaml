@@ -1,0 +1,9 @@
+id: LANG-005
+title: Urgency combined with a login request
+description: The classic "verify your account within 24 hours".
+severity: low
+score: 10
+when:
+  all:
+  - signal: language.urgency
+  - signal: language.credentials

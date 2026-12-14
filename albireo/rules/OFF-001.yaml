@@ -1,0 +1,10 @@
+id: OFF-001
+title: Office document with VBA macros
+description: Macros are the most common way documents run malware.
+severity: medium
+score: 30
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.office.macros

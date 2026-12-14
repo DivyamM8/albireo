@@ -1,0 +1,10 @@
+id: URL-002
+title: Link to a raw IP address
+description: >-
+  Legitimate senders link to domain names; raw IPs avoid domain reputation checks.
+severity: medium
+score: 20
+mitre:
+- T1566.002
+when:
+  signal: url.ip_host

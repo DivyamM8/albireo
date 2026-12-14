@@ -18,6 +18,7 @@ from albireo.core.lookalike import (
 from albireo.core.parse import ParsedEmail
 from albireo.core.urls import Link, inspect_link, urls_in_text
 from albireo.data import load_json
+from albireo.domains import org_domain
 from albireo.limits import Limits
 from albireo.model import Signal, SignalGroup
 
@@ -101,6 +102,15 @@ def analyze_content(
         if not domain or (domain, where) in checked:
             return
         checked.add((domain, where))
+        registrable = org_domain(domain)
+        owner = next((p.owner for p in protected if p.domain == registrable), None)
+        if owner and where == "from":
+            group.add(
+                "domain.known_brand_sender",
+                "The sender's domain belongs to a known brand or to your organisation, so a "
+                "failed authentication check means someone is spoofing it.",
+                {"domain": domain, "owner": owner},
+            )
         for m in find_lookalikes(domain, protected):
             signal_id = "domain.brand_in_name" if m.kind == "brand_in_name" else "domain.lookalike"
             if m.owner == OWN_ORGANISATION and signal_id == "domain.lookalike":
@@ -165,6 +175,8 @@ _LANGUAGE_MESSAGES = {
     "urgency": "The text pressures the reader to act quickly.",
     "credentials": "The text asks the reader to sign in or confirm account details.",
     "payment": "The text talks about payments, transfers or changed bank details.",
+    "enable_content": "The text asks the reader to enable editing, content or macros in a "
+    "document.",
 }
 
 

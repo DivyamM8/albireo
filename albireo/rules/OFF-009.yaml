@@ -1,0 +1,13 @@
+id: OFF-009
+title: Auto-run macro with malware-like commands
+description: >-
+  Code that runs on open and launches programs or downloads files is malicious in practice.
+severity: critical
+score: 40
+decisive: true
+mitre:
+- T1204.002
+when:
+  all:
+  - signal: attachment.office.autoexec
+  - signal: attachment.office.suspicious_macro

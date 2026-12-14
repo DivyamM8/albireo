@@ -156,6 +156,12 @@ _IP_KEYS = frozenset({"ip", "origin_ip"})
 def defang_report(value: Any, key: str | None = None) -> Any:
     """Copy of a report with every value taken from the email defanged."""
     if isinstance(value, dict):
+        if value.get("type") == "ip" and isinstance(value.get("value"), str):
+            value = {**value, "value": defang_ip(value["value"])}
+            return {
+                k: v if k in _OWN_KEYS or k == "value" else defang_report(v, k)
+                for k, v in value.items()
+            }
         return {k: v if k in _OWN_KEYS else defang_report(v, k) for k, v in value.items()}
     if isinstance(value, list):
         return [defang_report(v, key) for v in value]

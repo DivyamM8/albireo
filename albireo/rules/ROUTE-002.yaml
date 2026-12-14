@@ -1,0 +1,7 @@
+id: ROUTE-002
+title: A Received timestamp is in the future
+description: Forged or badly configured server path.
+severity: medium
+score: 15
+when:
+  signal: received.timestamp_future

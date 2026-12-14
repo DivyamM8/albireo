@@ -1,0 +1,9 @@
+id: ATT-019
+title: QR code in an image
+description: QR codes move the victim to a phone, away from email link protection.
+severity: low
+score: 15
+mitre:
+- T1566
+when:
+  signal: attachment.qr_code

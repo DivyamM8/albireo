@@ -1,0 +1,9 @@
+id: PARSE-001
+title: The email exceeded a safety limit
+description: >-
+  Part of the email was not analysed because it was too large or too deep; oversized mail is
+  sometimes built to exhaust scanners.
+severity: low
+score: 10
+when:
+  signal: parser.limit_reached

@@ -1,0 +1,12 @@
+id: ATT-015
+title: HTML smuggling
+description: >-
+  The attachment assembles a file in the browser and saves it, slipping malware past attachment
+  scanners.
+severity: critical
+score: 60
+decisive: true
+mitre:
+- T1027.006
+when:
+  signal: attachment.html_smuggling

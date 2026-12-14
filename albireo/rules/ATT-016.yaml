@@ -1,0 +1,9 @@
+id: ATT-016
+title: Attachment decodes hidden script
+description: Script decoded at run time is hiding what it does.
+severity: high
+score: 35
+mitre:
+- T1027
+when:
+  signal: attachment.html_obfuscated_script

@@ -1,0 +1,10 @@
+id: LANG-004
+title: Asks to enable content or macros
+description: >-
+  Macros only run after the reader enables content, so malware emails ask for it.
+severity: medium
+score: 15
+mitre:
+- T1204.002
+when:
+  signal: language.enable_content

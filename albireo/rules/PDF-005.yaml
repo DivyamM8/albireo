@@ -1,0 +1,7 @@
+id: PDF-005
+title: PDF form sends data
+description: Forms in PDFs can send typed credentials to a server.
+severity: medium
+score: 15
+when:
+  signal: attachment.pdf.form_submit

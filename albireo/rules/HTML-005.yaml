@@ -1,0 +1,10 @@
+id: HTML-005
+title: Hidden text
+description: >-
+  Hidden text fools content filters; newsletters also hide a preview line, so it weighs little.
+severity: info
+score: 5
+mitre:
+- T1027
+when:
+  signal: html.hidden_text

@@ -7,7 +7,7 @@ from tests.corpus.generate import SAMPLES_DIR
 
 
 def test_json_output(tmp_path, capsys):
-    assert main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--json", "--no-store"]) == 0
+    assert main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--json", "--no-store"]) == 3
     report = json.loads(capsys.readouterr().out)
     assert report["tool"] == "albireo"
     assert report["evidence"]["stored_path"] is None
@@ -91,3 +91,67 @@ def test_bad_org_domain_exit_code(capsys):
     sample = str(SAMPLES_DIR / "auth_fail.eml")
     assert main(["analyze", sample, "--no-store", "--org-domain", "not a domain"]) == 2
     assert "not a valid domain" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("sample", "code"),
+    [("legit_newsletter", 0), ("bec_reply_to", 1), ("forged_auth_results", 3)],
+)
+def test_exit_code_follows_verdict(sample, code, capsys):
+    assert main(["analyze", str(SAMPLES_DIR / f"{sample}.eml"), "--no-store"]) == code
+    out = capsys.readouterr().out
+    assert out.startswith("Albireo ") and "VERDICT: " in out
+
+
+def test_text_report_shows_why(capsys):
+    main(["analyze", str(SAMPLES_DIR / "forged_auth_results.eml"), "--no-store"])
+    out = capsys.readouterr().out
+    assert "VERDICT: MALICIOUS" in out and "Decisive: " in out and "AUTH-007" in out
+
+
+def test_iocs_csv_and_json(tmp_path, capsys):
+    csv_path, json_path = tmp_path / "i.csv", tmp_path / "i.json"
+    sample = str(SAMPLES_DIR / "auth_fail.eml")
+    main(["analyze", sample, "--no-store", "--iocs", str(csv_path)])
+    assert '"ip","203[.]0[.]113[.]99"' in csv_path.read_text()
+    main(["analyze", sample, "--no-store", "--iocs", str(json_path), "--raw"])
+    doc = json.loads(json_path.read_text())
+    assert doc["defanged"] is False
+    assert any(i["type"] == "ip" and i["value"] == "203.0.113.99" for i in doc["iocs"])
+
+
+def test_iocs_needs_known_suffix(tmp_path, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--iocs", str(tmp_path / "x.txt")])
+    assert exc.value.code == 2
+
+
+def test_rules_dir_changes_the_verdict(tmp_path, capsys):
+    rules = tmp_path / "rules"
+    rules.mkdir()
+    (rules / "scoring.yaml").write_text("thresholds:\n  suspicious: 1000\n  malicious: 2000\n")
+    sample = str(SAMPLES_DIR / "bec_reply_to.eml")
+    assert main(["analyze", sample, "--no-store", "--rules-dir", str(rules)]) == 0
+
+
+def test_bad_rules_dir_is_an_error(tmp_path, capsys):
+    (tmp_path / "X-001.yaml").write_text("id: nope\n")
+    sample = str(SAMPLES_DIR / "bec_reply_to.eml")
+    assert main(["analyze", sample, "--no-store", "--rules-dir", str(tmp_path)]) == 2
+    assert "albireo: error:" in capsys.readouterr().err
+
+
+def test_rules_command(capsys):
+    assert main(["rules"]) == 0
+    out = capsys.readouterr().out
+    assert "suspicious at 30" in out and "AUTH-007" in out and "decisive" in out
+
+
+def test_config_rules_directory(tmp_path, capsys):
+    rules = tmp_path / "myrules"
+    rules.mkdir()
+    (rules / "AUTH-007.yaml").write_text("id: AUTH-007\nenabled: false\n")
+    config = tmp_path / "config.toml"
+    config.write_text('[rules]\ndirectory = "myrules"\n')
+    assert main(["rules", "--config", str(config)]) == 0
+    assert "AUTH-007" not in capsys.readouterr().out

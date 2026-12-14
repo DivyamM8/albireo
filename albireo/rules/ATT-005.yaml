@@ -1,0 +1,10 @@
+id: ATT-005
+title: Installer or add-in attached
+description: Installers and Excel add-ins (.xll) run code on open.
+severity: high
+score: 40
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.installer

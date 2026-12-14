@@ -1,0 +1,9 @@
+id: PDF-002
+title: PDF runs an action automatically
+description: Automatic actions run without the reader clicking.
+severity: medium
+score: 15
+mitre:
+- T1566.001
+when:
+  signal: attachment.pdf.auto_action

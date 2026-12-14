@@ -1,0 +1,8 @@
+id: HDR-003
+title: The From header lists several addresses
+description: >-
+  Normal email has one sender. Several addresses in From can confuse filters and readers.
+severity: medium
+score: 15
+when:
+  signal: header.from.multiple

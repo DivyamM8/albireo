@@ -1,0 +1,11 @@
+id: OFF-006
+title: Document loads a remote template
+description: >-
+  Template injection: Word fetches and runs content from a server when the document opens.
+severity: critical
+score: 50
+decisive: true
+mitre:
+- T1221
+when:
+  signal: attachment.office.remote_template

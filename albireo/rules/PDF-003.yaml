@@ -1,0 +1,10 @@
+id: PDF-003
+title: PDF can launch programs
+description: Launch actions open programs or files on the reader's computer.
+severity: high
+score: 40
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.pdf.launch

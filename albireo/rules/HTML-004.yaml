@@ -1,0 +1,7 @@
+id: HTML-004
+title: The email redirects automatically
+description: A meta refresh moves the reader to another address without a click.
+severity: medium
+score: 15
+when:
+  signal: html.meta_refresh

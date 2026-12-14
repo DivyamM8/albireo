@@ -2,20 +2,57 @@
   "_comment": "English phrases typical of phishing pressure. Matched case-insensitively as whole words. Each category becomes one signal: language.<category>.",
   "categories": {
     "urgency": [
-      "urgent", "immediately", "act now", "action required", "final notice", "final warning",
-      "within 24 hours", "within 48 hours", "expires today", "will be suspended",
-      "will be closed", "will be deleted", "unusual activity", "suspicious activity"
+      "urgent",
+      "immediately",
+      "act now",
+      "action required",
+      "final notice",
+      "final warning",
+      "within 24 hours",
+      "within 48 hours",
+      "expires today",
+      "will be suspended",
+      "will be closed",
+      "will be deleted",
+      "unusual activity",
+      "suspicious activity"
     ],
     "credentials": [
-      "verify your account", "verify your identity", "confirm your identity",
-      "confirm your account", "confirm your details", "update your password",
-      "reset your password", "keep your current password", "password expires",
-      "sign in to", "log in to", "login to", "validate your account", "unlock your account"
+      "verify your account",
+      "verify your identity",
+      "confirm your identity",
+      "confirm your account",
+      "confirm your details",
+      "update your password",
+      "reset your password",
+      "keep your current password",
+      "password expires",
+      "sign in to",
+      "log in to",
+      "login to",
+      "validate your account",
+      "unlock your account"
     ],
     "payment": [
-      "wire transfer", "bank transfer", "gift card", "gift cards", "payment overdue",
-      "overdue invoice", "outstanding invoice", "bank details have changed",
-      "new bank details", "process a payment", "refund", "bitcoin"
+      "wire transfer",
+      "bank transfer",
+      "gift card",
+      "gift cards",
+      "payment overdue",
+      "overdue invoice",
+      "outstanding invoice",
+      "bank details have changed",
+      "new bank details",
+      "process a payment",
+      "refund",
+      "bitcoin"
+    ],
+    "enable_content": [
+      "enable content",
+      "enable editing",
+      "enable macros",
+      "click enable",
+      "enable the content"
     ]
   }
 }

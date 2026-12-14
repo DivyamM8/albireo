@@ -1,0 +1,10 @@
+id: OFF-003
+title: Macros run when the document opens
+description: >-
+  AutoOpen and Document_Open run code as soon as the reader enables content.
+severity: high
+score: 30
+mitre:
+- T1204.002
+when:
+  signal: attachment.office.autoexec

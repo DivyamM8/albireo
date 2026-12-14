@@ -20,6 +20,8 @@ dependencies = [
     "pypdf>=6.0",
     "pillow>=11.0",
     "zxing-cpp>=3.0",
+    # Detection rules are YAML files (loaded with safe_load only).
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +44,7 @@ include = ["albireo*"]
 
 [tool.setuptools.package-data]
 "albireo.data" = ["*.json"]
+"albireo.rules" = ["*.yaml"]
 
 [tool.ruff]
 line-length = 100

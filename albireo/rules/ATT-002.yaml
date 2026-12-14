@@ -1,0 +1,10 @@
+id: ATT-002
+title: Script attached
+description: .js, .vbs or .ps1 files run with one double-click on Windows.
+severity: high
+score: 45
+mitre:
+- T1566.001
+- T1204.002
+when:
+  signal: attachment.script

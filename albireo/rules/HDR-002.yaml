@@ -1,0 +1,11 @@
+id: HDR-002
+title: The message has several From headers
+description: >-
+  Mail clients may show a different From header than the one filters checked, a known spoofing
+  trick.
+severity: high
+score: 30
+mitre:
+- T1656
+when:
+  signal: header.from.duplicate

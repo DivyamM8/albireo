@@ -1,0 +1,10 @@
+id: ATT-014
+title: EICAR anti-virus test file
+description: >-
+  The harmless industry test file. It is treated as malicious so that pipelines can test their
+  handling of malicious mail.
+severity: critical
+score: 0
+decisive: true
+when:
+  signal: attachment.eicar_test_file

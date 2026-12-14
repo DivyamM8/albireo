@@ -1,0 +1,8 @@
+id: AUTH-005
+title: No authentication results
+description: >-
+  The receiving server recorded no SPF, DKIM or DMARC results, so nothing vouches for the sender.
+severity: low
+score: 10
+when:
+  signal: auth.results.missing

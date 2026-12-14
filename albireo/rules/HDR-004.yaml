@@ -1,0 +1,8 @@
+id: HDR-004
+title: The From header has no valid address
+description: >-
+  A From header that cannot be read as an address is malformed on purpose or by broken software.
+severity: medium
+score: 25
+when:
+  signal: header.from.unparseable

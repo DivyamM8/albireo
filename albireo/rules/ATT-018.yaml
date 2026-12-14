@@ -1,0 +1,11 @@
+id: ATT-018
+title: Attached page asks for a password
+description: >-
+  A local HTML page with a password field is a phishing page delivered as a file.
+severity: critical
+score: 50
+decisive: true
+mitre:
+- T1566.001
+when:
+  signal: attachment.html_credential_form

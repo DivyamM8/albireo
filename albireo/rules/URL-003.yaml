@@ -1,0 +1,10 @@
+id: URL-003
+title: Link hides an IP address
+description: >-
+  Decimal, octal or hex IP addresses exist only to confuse readers and filters.
+severity: high
+score: 30
+mitre:
+- T1566.002
+when:
+  signal: url.obfuscated_ip

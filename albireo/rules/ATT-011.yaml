@@ -1,0 +1,11 @@
+id: ATT-011
+title: File name uses direction-control characters
+description: >-
+  Right-to-left override characters reverse part of a name so photo<RLO>gnp.scr shows as photorcs.png.
+severity: critical
+score: 40
+decisive: true
+mitre:
+- T1036.002
+when:
+  signal: attachment.bidi_filename

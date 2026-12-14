@@ -1,0 +1,12 @@
+id: HTML-001
+title: The email contains a password form
+description: >-
+  Real services never ask for a password inside an email. Submitting the form sends it straight
+  to the attacker.
+severity: critical
+score: 50
+decisive: true
+mitre:
+- T1566
+when:
+  signal: html.form_password

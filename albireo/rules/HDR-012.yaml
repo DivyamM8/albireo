@@ -1,0 +1,13 @@
+id: HDR-012
+title: Brand name in the display name of a free mailbox
+description: >-
+  Brands never write from Gmail or Outlook.com accounts. Together these two signals are a strong
+  impersonation pattern.
+severity: high
+score: 25
+mitre:
+- T1656
+when:
+  all:
+  - signal: header.display_name.brand_mismatch
+  - signal: header.from.freemail

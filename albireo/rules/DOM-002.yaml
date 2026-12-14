@@ -1,0 +1,12 @@
+id: DOM-002
+title: A link goes to a domain that imitates a known brand
+description: >-
+  Lookalike link domains are made to survive a quick glance at the address bar.
+severity: high
+score: 35
+mitre:
+- T1566.002
+when:
+  signal: domain.lookalike
+  evidence:
+    where: link

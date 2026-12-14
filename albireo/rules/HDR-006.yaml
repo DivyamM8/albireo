@@ -1,0 +1,11 @@
+id: HDR-006
+title: Display name shows a different email address
+description: >-
+  A display name like "accounts@bank.com" makes the reader believe the mail comes from that
+  address, while the real one is different.
+severity: high
+score: 30
+mitre:
+- T1656
+when:
+  signal: header.display_name.embedded_address

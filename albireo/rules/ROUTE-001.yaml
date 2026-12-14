@@ -1,0 +1,9 @@
+id: ROUTE-001
+title: Server timestamps run backwards
+description: >-
+  A server claims it received the mail before the previous server sent it: Received headers
+  were likely forged.
+severity: medium
+score: 20
+when:
+  signal: received.time_backwards

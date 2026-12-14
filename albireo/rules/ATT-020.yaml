@@ -1,0 +1,13 @@
+id: ATT-020
+title: QR code with a login request
+description: '"Scan to verify your account" is the typical quishing message.'
+severity: high
+score: 30
+mitre:
+- T1566
+when:
+  all:
+  - signal: attachment.qr_code
+  - any:
+    - signal: language.credentials
+    - signal: language.urgency

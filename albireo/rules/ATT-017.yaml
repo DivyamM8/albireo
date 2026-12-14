@@ -1,0 +1,9 @@
+id: ATT-017
+title: SVG image with script
+description: An SVG with script or event handlers acts as a web page when opened.
+severity: high
+score: 40
+mitre:
+- T1566.001
+when:
+  signal: attachment.svg_active

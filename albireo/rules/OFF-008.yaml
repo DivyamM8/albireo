@@ -1,0 +1,13 @@
+id: OFF-008
+title: Macros plus a request to enable content
+description: >-
+  Asking the reader to enable content for a document with macros is the standard macro-malware
+  lure.
+severity: high
+score: 30
+mitre:
+- T1204.002
+when:
+  all:
+  - signal: attachment.office.*
+  - signal: language.enable_content

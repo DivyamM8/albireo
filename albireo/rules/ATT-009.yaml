@@ -1,0 +1,10 @@
+id: ATT-009
+title: Web page or SVG attached
+description: >-
+  HTML and SVG attachments open in the browser, where they can show a phishing page.
+severity: low
+score: 15
+mitre:
+- T1566.001
+when:
+  signal: attachment.html

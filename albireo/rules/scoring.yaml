@@ -1,0 +1,5 @@
+# Total score at which an email becomes suspicious or malicious.
+# A decisive rule makes the verdict malicious whatever the score.
+thresholds:
+  suspicious: 30
+  malicious: 70

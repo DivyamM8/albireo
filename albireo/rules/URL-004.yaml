@@ -1,0 +1,10 @@
+id: URL-004
+title: Link uses a URL shortener
+description: >-
+  Shorteners hide the destination; common in phishing, also in marketing.
+severity: low
+score: 10
+mitre:
+- T1566.002
+when:
+  signal: url.shortener
