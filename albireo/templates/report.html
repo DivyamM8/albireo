@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ view.title }}{% endblock %}
+{% block content %}
+<h1>{{ view.title }}</h1>
+<nav class="downloads" aria-label="Downloads">
+  <span>Download:</span>
+  <a href="{{ url_for('download', report_id=report_id, kind='report.pdf') }}">PDF</a>
+  <a href="{{ url_for('download', report_id=report_id, kind='report.html') }}">HTML</a>
+  <a href="{{ url_for('download', report_id=report_id, kind='report.json') }}">JSON</a>
+  <a href="{{ url_for('download', report_id=report_id, kind='iocs.csv') }}">IOCs (CSV)</a>
+  <a href="{{ url_for('download', report_id=report_id, kind='iocs.json') }}">IOCs (JSON)</a>
+  <span class="muted small">Not defanged, for tools only:</span>
+  <a href="{{ url_for('download', report_id=report_id, kind='report.json', raw=1) }}">raw JSON</a>
+  <a href="{{ url_for('download', report_id=report_id, kind='iocs.csv', raw=1) }}">raw IOCs (CSV)</a>
+</nav>
+{% include "_report.html" %}
+{% endblock %}

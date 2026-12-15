@@ -83,6 +83,25 @@ def store_evidence(data: bytes, digest: str, directory: Path) -> Path:
     return dest
 
 
+def take_in_bytes(
+    data: bytes,
+    *,
+    source_name: str,
+    evidence_dir: Path | None,
+    now: datetime | None = None,
+) -> Evidence:
+    """Hash bytes that are already in memory (a web upload); store a copy unless disabled."""
+    digest = sha256_hex(data)
+    stored = store_evidence(data, digest, evidence_dir) if evidence_dir is not None else None
+    return Evidence(
+        sha256=digest,
+        size=len(data),
+        source_name=source_name,
+        received_at=(now or datetime.now(UTC)).isoformat(timespec="seconds"),
+        stored_path=str(stored) if stored else None,
+    )
+
+
 def take_in(
     path: Path,
     *,
@@ -92,13 +111,5 @@ def take_in(
 ) -> tuple[bytes, Evidence]:
     """Read and hash ``path``; store a copy in ``evidence_dir`` unless it is None."""
     data = read_input(path, max_bytes)
-    digest = sha256_hex(data)
-    stored = store_evidence(data, digest, evidence_dir) if evidence_dir is not None else None
-    evidence = Evidence(
-        sha256=digest,
-        size=len(data),
-        source_name=path.name,
-        received_at=(now or datetime.now(UTC)).isoformat(timespec="seconds"),
-        stored_path=str(stored) if stored else None,
-    )
+    evidence = take_in_bytes(data, source_name=path.name, evidence_dir=evidence_dir, now=now)
     return data, evidence

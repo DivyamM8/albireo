@@ -1,0 +1,57 @@
+<section class="verdict verdict-{{ view.verdict }}" aria-label="Verdict">
+  <p class="verdict-line"><span class="badge">{{ view.verdict | upper }}</span>
+    score {{ view.score }} <span class="muted">({{ view.thresholds }})</span></p>
+  {% if view.decisive %}
+  <p><strong>Decisive:</strong> {{ view.decisive | join(", ") }} (malicious whatever the score)</p>
+  {% endif %}
+  {% if view.why %}
+  <h2>Why</h2>
+  <table class="why">
+    <thead><tr><th>Points</th><th>Rule</th><th>Finding</th><th>Severity</th></tr></thead>
+    <tbody>
+    {% for r in view.why %}
+      <tr>
+        <td class="num">{{ r.points }}</td>
+        <td class="mono">{{ r.rule_id }}</td>
+        <td><strong>{{ r.title }}</strong><br><span class="muted">{{ r.description }}</span>
+          <br><span class="mono small">{{ r.signals }}</span></td>
+        <td><span class="sev sev-{{ r.severity }}">{{ r.severity }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No rule matched.</p>
+  {% endif %}
+</section>
+
+<section aria-label="File">
+  <dl class="pairs">
+  {% for label, value in view.summary %}<dt>{{ label }}</dt><dd class="wrap">{{ value }}</dd>{% endfor %}
+  </dl>
+</section>
+
+{% for s in view.sections %}
+<section>
+  <h2>{{ s.title }}</h2>
+  {% if s.pairs %}
+  <dl class="pairs">
+  {% for label, value in s.pairs %}<dt>{{ label }}</dt><dd class="wrap">{{ value }}</dd>{% endfor %}
+  </dl>
+  {% endif %}
+  {% if s.table %}
+  <div class="scroll"><table>
+    <thead><tr>{% for h in s.table.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in s.table.rows %}<tr>{% for cell in row %}<td class="wrap">{{ cell }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% for n in s.notes %}<p class="muted">{{ n }}</p>{% endfor %}
+</section>
+{% endfor %}
+
+<footer>
+{% for line in view.footer %}<p class="muted small">{{ line }}</p>{% endfor %}
+</footer>

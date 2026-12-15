@@ -23,3 +23,11 @@ class ConfigError(AlbireoError):
 
 class RuleError(AlbireoError):
     """A rule file or the scoring thresholds are invalid."""
+
+
+class AnalysisTimeout(AlbireoError):
+    """The analysis ran past its time limit and was stopped."""
+
+
+class AnalysisFailed(AlbireoError):
+    """The analysis process ran out of memory or stopped unexpectedly."""

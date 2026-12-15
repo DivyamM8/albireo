@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Analyse an email</h1>
+<form method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" class="upload">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="eml">Suspicious email (.eml, at most {{ max_mb }} MB)</label>
+  <input type="file" id="eml" name="eml" accept=".eml,message/rfc822" required>
+  {% if store_default %}
+  <label class="check"><input type="checkbox" name="no_store" value="1"> Don't keep an evidence copy</label>
+  {% else %}
+  <p class="muted small">Evidence copies are turned off for this server (--no-store).</p>
+  {% endif %}
+  <button type="submit">Analyse</button>
+</form>
+<p class="muted small">Nothing leaves this computer. The email is parsed, never rendered or opened:
+links, scripts and attachments are inspected as data. The analysis runs in a separate process
+limited to {{ timeout }} seconds and {{ memory_mb }} MiB.</p>
+{% if reports %}
+<h2>Recent reports (this session)</h2>
+<ul class="recent">
+{% for r in reports %}<li><a href="{{ url_for('report', report_id=r.id) }}">{{ r.name }}</a>
+  <span class="sev verdict-{{ r.verdict }}">{{ r.verdict }}</span> <span class="muted small">{{ r.when }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

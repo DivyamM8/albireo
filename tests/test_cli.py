@@ -155,3 +155,31 @@ def test_config_rules_directory(tmp_path, capsys):
     config.write_text('[rules]\ndirectory = "myrules"\n')
     assert main(["rules", "--config", str(config)]) == 0
     assert "AUTH-007" not in capsys.readouterr().out
+
+
+def test_html_and_pdf_reports(tmp_path, capsys):
+    html, pdf = tmp_path / "r.html", tmp_path / "r.pdf"
+    sample = str(SAMPLES_DIR / "auth_fail.eml")
+    assert main(["analyze", sample, "--no-store", "--html", str(html), "--pdf", str(pdf)]) == 3
+    assert "Content-Security-Policy" in html.read_text() and "MALICIOUS" in html.read_text()
+    assert pdf.read_bytes().startswith(b"%PDF-")
+
+
+def test_unwritable_output_is_an_error(tmp_path, capsys):
+    sample = str(SAMPLES_DIR / "auth_fail.eml")
+    target = tmp_path / "missing-dir" / "r.pdf"
+    assert main(["analyze", sample, "--no-store", "--pdf", str(target)]) == 2
+    assert "cannot write" in capsys.readouterr().err
+
+
+def test_analysis_limits_reach_the_sandbox(capsys):
+    sample = str(SAMPLES_DIR / "office_macros.eml")
+    assert main(["analyze", sample, "--no-store", "--max-memory-mb", "100"]) == 2
+    assert "memory" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("port", ["80", "70000", "x"])
+def test_web_port_is_checked(port, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["web", "--port", port])
+    assert exc.value.code == 2

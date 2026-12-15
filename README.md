@@ -7,9 +7,10 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
 > into a gold star and a blue one. A phishing email works the same way: it looks like one sender until
 > you inspect it.
 
-**Status:** early development (milestone M4 of 5). Not ready for production use.
+**Status:** v0.1.0 candidate: all five milestones are done. Treat the verdict as an aid to a
+human analyst, not as a filter.
 
-## What works today (M1–M4)
+## What it does
 
 - **Intake:** reads the file within a size limit and refuses devices, pipes and folders. It computes
   the SHA-256 and stores a read-only evidence copy (`<sha256>.eml`, mode 0444).
@@ -47,12 +48,15 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
     protection flagged, zip bombs caught before expansion;
   - QR codes in images and inside PDFs ("quishing"); the decoded links are checked;
   - SHA-256, SHA-1 and MD5 of every file.
-- **Output:** a text report (every value escaped and defanged) or the full JSON report.
-
 - **Verdict:** clean, suspicious or malicious, with the score and the rules that matched shown at
   the top of the report ("Why"). See [Rules and scoring](#rules-and-scoring).
 - **IOC export:** sender addresses and domains, link URLs and hosts, the origin IP and file
   names and hashes, as CSV or JSON.
+- **Reports:** text in the terminal, full JSON, a self-contained HTML file and a PDF. Every
+  value from the email is escaped and defanged in all of them (JSON keeps originals only with
+  `--raw`).
+- **Web UI:** a local page to upload an email, read the report and download it in every
+  format. It has no JavaScript and listens only on 127.0.0.1.
 
 Each check emits **signals**: facts with evidence. Readable rule files turn signals into points and
 a verdict; nothing is hidden.
@@ -66,6 +70,8 @@ python3 -m venv .venv
 
 .venv/bin/albireo analyze tests/corpus/samples/display_name_spoof.eml
 .venv/bin/albireo analyze suspicious.eml --json
+.venv/bin/albireo analyze suspicious.eml --pdf report.pdf --html report.html --iocs iocs.csv
+.venv/bin/albireo web          # then open http://127.0.0.1:8765/
 ```
 
 Options:
@@ -75,6 +81,8 @@ Options:
 | `--json` | Print the full report as JSON, defanged (`evil[.]com`) and ASCII-only, so no control characters reach the terminal. |
 | `--raw` | With `--json` or `--iocs`: keep the original values, for tools that need them (`"defanged": false` in the output). |
 | `--iocs FILE` | Also write the indicators to `FILE.csv` or `FILE.json`, defanged unless `--raw`. |
+| `--html FILE` | Also write a self-contained HTML report (no script, nothing loaded from anywhere). |
+| `--pdf FILE` | Also write a PDF report. |
 | `--rules-dir DIR` | Extra rule folder (repeatable); see below. |
 | `--no-store` | Don't keep an evidence copy. |
 | `--evidence-dir DIR` | Where evidence copies go. Default: `$ALBIREO_DATA_DIR/evidence`, else `~/.local/share/albireo/evidence`. |
@@ -82,6 +90,8 @@ Options:
 | `--org-domain DOMAIN` | One of your organisation's domains, checked for lookalikes (repeatable). Added to the config file's list. |
 | `--config PATH` | Config file. Default: `$ALBIREO_CONFIG`, else `~/.config/albireo/config.toml`. |
 | `--max-size-mb N` | Largest file accepted (default 25). |
+| `--timeout SECONDS` | Stop an analysis that runs longer (default 60). |
+| `--max-memory-mb MB` | Memory cap for the analysis process (default 2048). |
 
 Exit codes of `albireo analyze`: **0** clean, **1** suspicious, **3** malicious, **2** error. So a
 script can act on the verdict:
@@ -108,6 +118,28 @@ directory = "~/albireo-rules"   # extra rules; a relative path starts at the con
 
 Command-line options add to these lists. Unknown sections or keys are errors, so a typo cannot be
 silently ignored.
+
+## Web UI
+
+```bash
+albireo web [--port 8765] [--no-store] [--org-domain ...] [--rules-dir ...] [--config ...]
+```
+
+It takes the same analysis options as `analyze` (config file, organisation domains, rules,
+limits). Open `http://127.0.0.1:8765/`, choose an `.eml` file and press Analyse. The report page
+offers the PDF, HTML, JSON and IOC downloads; the raw (not defanged) JSON and IOC files are
+labelled as such.
+
+It is meant for one person on their own computer:
+
+- it listens on 127.0.0.1 only, and answers only requests addressed to `127.0.0.1`,
+  `localhost` or `[::1]` (this stops DNS-rebinding attacks from web pages);
+- pages contain no JavaScript, and the Content-Security-Policy allows none;
+- uploads need a token tied to a `SameSite=Strict` cookie, so other sites cannot submit files;
+- a report can be opened only from the browser session that created it; reports live in memory
+  and are gone when the server stops (evidence copies stay on disk, as with the CLI, unless you
+  tick "Don't keep an evidence copy" or start the server with `--no-store`);
+- at most two analyses run at a time, each in the sandbox described below.
 
 ## Rules and scoring
 
@@ -161,9 +193,19 @@ The input is hostile, so:
 - limits apply to file size, header count and size, MIME parts and depth, Received hops, body
   size, HTML elements, number of links, archive members, nesting depth, decompressed bytes,
   compression ratio, image size and number of QR scans;
-- control characters and bidi overrides are shown as escapes (`‮`), and hosts, addresses and
+- control characters and bidi overrides are shown as escapes (`\u202e`), and hosts, addresses and
   IPs are defanged (`evil[.]com`) in the text report and in JSON unless you pass `--raw`;
-- there is no network access (optional online lookups are planned as opt-in).
+- every analysis runs in a separate worker process (`python -I -m albireo.worker`) with a
+  wall-clock limit, a CPU-time limit, a memory cap and an output cap (`--timeout`,
+  `--max-memory-mb`). If a crafted file makes a parser hang or explode, only the worker is
+  stopped. The worker's result comes back as JSON, so a compromised worker cannot run code in
+  the main process;
+- the HTML report and the web pages carry no script and a strict Content-Security-Policy; the
+  PDF report escapes ReportLab markup, so text from the email cannot add images or links, and
+  shows characters outside Latin-1 as `\uXXXX` (which makes lookalike letters visible);
+- there is no network access. Opt-in online lookups may come in a later release.
+
+See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability.
 
 ## Development
 
@@ -194,7 +236,8 @@ To update dependencies, edit `pyproject.toml` and regenerate the locks:
 | **M2** ✅ | Links, lookalike domains, HTML analysis, organisation config |
 | **M3** ✅ | Attachments: types, macros, PDFs, archives, QR codes |
 | **M4** ✅ | YAML rules, scoring, verdict, IOC export |
-| M5 | Web UI, HTML/PDF report, hardening, v0.1.0 |
+| **M5** ✅ | Web UI, HTML/PDF report, hardening, v0.1.0 |
+| Later | Opt-in online lookups (reputation services, DKIM re-check over DNS), more languages, RAR/7z contents |
 
 ## Third-party test files
 
