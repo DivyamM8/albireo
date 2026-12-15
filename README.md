@@ -7,8 +7,26 @@ found, why it matters, and the evidence behind each finding. Everything runs on 
 > into a gold star and a blue one. A phishing email works the same way: it looks like one sender until
 > you inspect it.
 
-**Status:** v0.1.0 candidate: all five milestones are done. Treat the verdict as an aid to a
-human analyst, not as a filter.
+**Status:** v0.1.0, the first release. Treat the verdict as an aid to a human analyst, not as a
+filter.
+
+## Screenshots
+
+All screenshots show `tests/corpus/samples/homoglyph_sender.eml`, a synthetic test email whose
+sender domain spells "apple" with a Cyrillic letter.
+
+**Web UI: upload** (`albireo web`)
+
+![Upload page of the Albireo web UI](docs/screenshots/web-upload.png)
+
+**Web UI: report.** The verdict comes first, with every rule that matched and its points. Links,
+addresses and IPs are defanged.
+
+![Albireo report page with a malicious verdict and the rules that matched](docs/screenshots/web-report.png)
+
+**PDF report** (`--pdf report.pdf`, or the PDF download in the web UI)
+
+<img src="docs/screenshots/pdf-report.png" alt="First page of the Albireo PDF report" width="560">
 
 ## What it does
 
