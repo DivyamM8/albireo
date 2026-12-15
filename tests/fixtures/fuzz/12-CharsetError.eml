@@ -1,0 +1,16 @@
+Received: from mx.recipient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LHs01
+	for <reader@recipient.example>; Sun, 07 Jun 2026 10:00:00 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=northwind-books.example; dkim=pass header.d=northwind-books.example; dmarc=pass header.from=northwind-books.example
+Received: from mail.northwind-books.example (mail.northwind-books.example [198.51.100.20])
+	by mx.recipient.example (Postfix) with ESMTPS id Hs01
+	for <reader@recipient.example>; Sun, 07 Jun 2026 10:00:00 +0000
+From: Accounts <accounts@northwind-books.example>
+To: reader@recipient.example
+Subject: =?÷g³GeâqRiÚ‰:¬1šâ«kÿÞz*šutf-8?b?SW52b2ljZSAbWzJKG1szMW1QQUlE4oCudHh0LmV4ZQ==?=
+Date: Sun, 07 Jun 2026 09:59:58 +0000
+Message-ID: <h1@northwind-books.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+See attached.

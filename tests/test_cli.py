@@ -202,3 +202,12 @@ def test_web_port_is_checked(port, capsys):
     with pytest.raises(SystemExit) as exc:
         main(["web", "--port", port])
     assert exc.value.code == 2
+
+
+def test_unexpected_crash_is_an_error_not_a_verdict(monkeypatch, capsys):
+    def boom(report):
+        raise ValueError("bug")
+
+    monkeypatch.setattr(cli, "render", boom)
+    assert main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--no-store"]) == 2
+    assert "internal error (ValueError)" in capsys.readouterr().err

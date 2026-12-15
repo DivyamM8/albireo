@@ -10,6 +10,7 @@ import logging
 import re
 import warnings
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -67,6 +68,8 @@ def analyze_office(data: bytes, filename: str, kind: str) -> OfficeFindings:
 
     try:
         parser = VBA_Parser(filename or "attachment", data=data)
+    except MemoryError:
+        raise
     except Exception as exc:  # oletools raises many types on malformed input
         found.errors.append(f"oletools could not open the file: {type(exc).__name__}")
         return found
@@ -88,6 +91,8 @@ def analyze_office(data: bytes, filename: str, kind: str) -> OfficeFindings:
                 }.get(kind_)
                 if bucket is not None and keyword not in bucket and len(bucket) < 50:
                     bucket.append(str(keyword))
+    except MemoryError:
+        raise
     except Exception as exc:  # malformed VBA projects make oletools raise freely
         found.errors.append(f"macro analysis failed: {type(exc).__name__}")
     finally:
@@ -110,6 +115,8 @@ def _runs_on_open(keyword: str) -> bool:
 def _is_encrypted(data: bytes) -> bool:
     try:
         return bool(msoffcrypto.OfficeFile(io.BytesIO(data)).is_encrypted())
+    except MemoryError:
+        raise
     except Exception:  # not an Office file it knows, or malformed
         return False
 
@@ -127,7 +134,7 @@ def _ooxml_parts(data: bytes, found: OfficeFindings) -> None:
                     continue
                 with zf.open(info) as fh:
                     _relationships(fh.read(MAX_RELS_BYTES), found)
-    except (zipfile.BadZipFile, ValueError, OSError, EOFError, RuntimeError):
+    except (zipfile.BadZipFile, ValueError, OSError, EOFError, RuntimeError, zlib.error):
         found.errors.append("could not read the document's ZIP structure")
 
 

@@ -87,3 +87,25 @@ def test_crash_reports_only_the_kind(monkeypatch):
     _fake_worker(monkeypatch, 'print(\'{"status": "crash", "body": "KeyError"}\')')
     with pytest.raises(AnalysisFailed, match=r"internal error \(KeyError\)"):
         run_analysis(*_sample(), AnalysisOptions())
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        '{"status": "error", "body": "x"}',
+        '{"status": "ok", "body": {"verdict": {}}}',
+        '{"status": "crash", "body": "evil text with spaces"}',
+        '{"status": "nonsense", "body": null}',
+    ],
+)
+def test_malformed_results_are_failures(monkeypatch, payload):
+    _fake_worker(monkeypatch, f"print({payload!r})")
+    with pytest.raises(AnalysisFailed):
+        run_analysis(*_sample(), AnalysisOptions())
+
+
+def test_oversized_result_is_named(monkeypatch):
+    monkeypatch.setattr(sandbox, "MAX_OUTPUT_BYTES", 1000)
+    _fake_worker(monkeypatch, "print('x' * 5000)")
+    with pytest.raises(AnalysisFailed, match="larger than"):
+        run_analysis(*_sample(), AnalysisOptions())

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from email.errors import HeaderParseError
+from email.errors import MessageError
 from email.header import decode_header, make_header
 from typing import Any
 
@@ -37,9 +37,16 @@ def decode_header_value(raw: str) -> str:
     text = clean_raw(raw)
     try:
         decoded = str(make_header(decode_header(text)))
-    except (HeaderParseError, LookupError, UnicodeError, ValueError):
+    except (MessageError, LookupError, UnicodeError, ValueError):  # MessageError: CharsetError
         return text
     return unfold(decoded)
+
+
+def clip(value: str | None, limit: int) -> str | None:
+    """Shorten an over-long value for the report, saying how much was left out."""
+    if value is None or len(value) <= limit:
+        return value
+    return value[:limit] + f"...[{len(value) - limit} more characters]"
 
 
 def safe_display(value: str, max_len: int = 500) -> str:

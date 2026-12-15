@@ -60,6 +60,12 @@ def test_missing_key():
         parse_rule(data, "test")
 
 
+@pytest.mark.parametrize("value", ["false", 0, None])
+def test_enabled_must_be_a_boolean(value):
+    with pytest.raises(RuleError, match="enabled"):
+        parse_rule(_rule(enabled=value), "test")
+
+
 def test_disabled_rule_returns_none():
     assert parse_rule({"id": "TST-001", "enabled": False}, "test") is None
 

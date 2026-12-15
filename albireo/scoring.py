@@ -104,6 +104,8 @@ def parse_rule(data: Any, source: str) -> Rule | None:
     """Validate one rule document. Returns None for ``enabled: false``."""
     if not isinstance(data, dict):
         raise RuleError(f"{source}: a rule file must be a mapping")
+    if not isinstance(data.get("enabled", True), bool):
+        raise RuleError(f"{source}: enabled must be true or false")
     if data.get("enabled", True) is False:
         if not isinstance(data.get("id"), str):
             raise RuleError(f"{source}: a disabled rule still needs its id")
@@ -242,7 +244,7 @@ def _match_signal(cond: dict[str, Any], signals: list[dict[str, Any]]) -> list[s
             count += len(items)
         else:
             count += signal.get("evidence", {}).get("count", 1) or 1
-        if items:
+        if items and signal["id"] not in hits:
             hits.append(signal["id"])
     if count >= cond.get("min_count", 1) and hits:
         return hits

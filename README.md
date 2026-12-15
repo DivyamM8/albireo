@@ -218,6 +218,13 @@ The input is hostile, so:
   `--max-memory-mb`). If a crafted file makes a parser hang or explode, only the worker is
   stopped. The worker's result comes back as JSON, so a compromised worker cannot run code in
   the main process;
+- each check (headers, authentication, server path, attachments, content) is isolated: if one
+  fails on malformed input, the others still produce a verdict, and the failure is reported as
+  a finding (rule PARSE-002), because mail that breaks parsers is an evasion technique;
+- reports have a size ceiling (32 MiB as JSON): address lists, repeated headers and long values
+  are capped, so a crafted email cannot make the report explode;
+- the parsers are fuzzed with mutated emails (`scripts/fuzz.py`); inputs that once crashed are
+  kept as regression tests in `tests/fixtures/fuzz/`;
 - the HTML report and the web pages carry no script and a strict Content-Security-Policy; the
   PDF report escapes ReportLab markup, so text from the email cannot add images or links, and
   shows characters outside Latin-1 as `\uXXXX` (which makes lookalike letters visible);
@@ -233,6 +240,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/bandit -q -c pyproject.toml -r albireo
 .venv/bin/pip-audit --strict -r requirements.lock -r requirements-dev.lock
+.venv/bin/python -I scripts/fuzz.py tests/corpus/samples /tmp/albireo-fuzz 600   # 10 minutes
 ```
 
 The test corpus in `tests/corpus/samples/` is synthetic and built by `tests/corpus/generate.py`.

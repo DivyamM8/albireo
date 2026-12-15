@@ -17,7 +17,7 @@ from typing import Any
 from albireo.core.parse import ParsedEmail
 from albireo.limits import Limits
 from albireo.model import Signal
-from albireo.text import unfold
+from albireo.text import clip, unfold
 
 # Thresholds. In milestone M4 the rule files decide how much these signals count.
 CLOCK_SKEW = timedelta(minutes=5)
@@ -80,6 +80,11 @@ def _ips(text: str) -> list[str]:
     return list(found)
 
 
+MAX_HOST_CHARS = 255
+MAX_HOP_IPS = 10
+MAX_RAW_HOP_CHARS = 2000
+
+
 @dataclass(slots=True)
 class Hop:
     raw: str
@@ -94,17 +99,21 @@ class Hop:
     delay_seconds: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
+        # Clipped so a crafted header cannot blow up the report: a host name is at most
+        # 253 characters, and the raw header is kept only as context.
         return {
             "index": self.index,
-            "from_host": self.from_host,
-            "from_ips": [{"ip": ip, "internal": is_internal(ip)} for ip in self.from_ips],
-            "by_host": self.by_host,
-            "protocol": self.protocol,
-            "smtp_id": self.smtp_id,
-            "for": self.for_address,
+            "from_host": clip(self.from_host, MAX_HOST_CHARS),
+            "from_ips": [
+                {"ip": ip, "internal": is_internal(ip)} for ip in self.from_ips[:MAX_HOP_IPS]
+            ],
+            "by_host": clip(self.by_host, MAX_HOST_CHARS),
+            "protocol": clip(self.protocol, MAX_HOST_CHARS),
+            "smtp_id": clip(self.smtp_id, MAX_HOST_CHARS),
+            "for": clip(self.for_address, MAX_HOST_CHARS),
             "timestamp": self.timestamp.isoformat() if self.timestamp else None,
             "delay_seconds": self.delay_seconds,
-            "raw": self.raw,
+            "raw": clip(self.raw, MAX_RAW_HOP_CHARS),
         }
 
 

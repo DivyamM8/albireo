@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from functools import cache
+from functools import cache, lru_cache
 
 from publicsuffixlist import PublicSuffixList
 
@@ -15,10 +15,26 @@ def _psl() -> PublicSuffixList:
     return PublicSuffixList()
 
 
+MAX_DOMAIN_CHARS = 253
+MAX_LABEL_CHARS = 63
+
+
+def is_valid_length(domain: str) -> bool:
+    """DNS limits: 253 characters in all, 63 per label."""
+    return len(domain) <= MAX_DOMAIN_CHARS and all(
+        len(label) <= MAX_LABEL_CHARS for label in domain.split(".")
+    )
+
+
+@lru_cache(maxsize=8192)
 def normalize_domain(domain: str) -> str:
-    """Lower-case, strip dots and convert to the ASCII (punycode) form where possible."""
+    """Lower-case, strip dots and convert to the ASCII (punycode) form where possible.
+
+    A name longer than DNS allows cannot be a real host, so it is not IDNA-encoded
+    (Python's encoder is slow on huge labels: a crafted email could stall analysis).
+    """
     d = domain.strip().strip(".").lower()
-    if not d:
+    if not d or not is_valid_length(d):
         return d
     try:
         return d.encode("idna").decode("ascii")
@@ -26,6 +42,7 @@ def normalize_domain(domain: str) -> str:
         return d
 
 
+@lru_cache(maxsize=8192)
 def org_domain(domain: str) -> str:
     """The registrable domain: ``mail.news.example.co.uk`` → ``example.co.uk``."""
     d = normalize_domain(domain)

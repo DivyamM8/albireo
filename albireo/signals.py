@@ -34,7 +34,7 @@ attachment.office.macros attachment.office.xlm_macros attachment.office.autoexec
 attachment.office.event_macros attachment.office.suspicious_macro
 attachment.office.encrypted attachment.office.remote_template
 attachment.pdf.obfuscated_names
-parser.limit_reached
+parser.limit_reached analysis.check_failed
 """
 
 

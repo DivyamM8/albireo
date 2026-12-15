@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from albireo.core.headers import brands
-from albireo.domains import normalize_domain, org_domain, public_suffix
+from albireo.domains import MAX_LABEL_CHARS, normalize_domain, org_domain, public_suffix
 
 OWN_ORGANISATION = "your organisation"
 MIN_TYPO_LABEL = 5
@@ -68,7 +68,7 @@ class Match:
 def to_unicode(domain: str) -> str:
     labels = []
     for label in domain.split("."):
-        if label.startswith("xn--"):
+        if label.startswith("xn--") and len(label) <= MAX_LABEL_CHARS:
             with contextlib.suppress(UnicodeError):
                 label = label.encode("ascii").decode("idna")
         labels.append(label)
@@ -139,6 +139,8 @@ def mixed_script_labels(domain: str) -> list[str]:
 
 def find_lookalikes(domain: str, protected: tuple[Protected, ...]) -> list[Match]:
     host = normalize_domain(domain)
+    # A host padded past DNS limits still shows its registrable domain in a mail client,
+    # so it is compared like any other (only the slow IDNA step is skipped for it).
     registrable = org_domain(host)
     if not registrable or any(registrable == p.domain for p in protected):
         return []

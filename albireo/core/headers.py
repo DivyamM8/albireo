@@ -12,8 +12,15 @@ from typing import Any
 from albireo.core.parse import ParsedEmail
 from albireo.data import load_json
 from albireo.domains import is_freemail, normalize_domain, org_domain
-from albireo.model import Signal
-from albireo.text import decode_header_value
+from albireo.limits import DEFAULT_LIMITS
+from albireo.model import Signal, SignalGroup
+from albireo.text import clip, decode_header_value
+
+# Report limits: a crafted header can hold thousands of addresses.
+MAX_ADDRESSES = 100
+MAX_ADDRESS_CHARS = 320  # longer than any valid address
+MAX_NAME_CHARS = 300
+MAX_SIGNAL_EXAMPLES = DEFAULT_LIMITS.max_examples_per_signal
 
 _EMBEDDED_ADDRESS = re.compile(r"[\w.%+-]+@((?:[\w-]+\.)+[\w-]+)")
 _MESSAGE_ID_DOMAIN = re.compile(r"@([^>\s]+)>?\s*$")
@@ -27,7 +34,18 @@ class Address:
     org_domain: str
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        data["display_name"] = clip(self.display_name, MAX_NAME_CHARS)
+        data["address"] = clip(self.address, MAX_ADDRESS_CHARS)
+        data["domain"] = clip(self.domain, MAX_ADDRESS_CHARS)
+        data["org_domain"] = clip(self.org_domain, MAX_ADDRESS_CHARS)
+        return data
+
+
+def _addresses(parsed: ParsedEmail, name: str) -> tuple[list[Address], int]:
+    """The first MAX_ADDRESSES addresses of every ``name`` header, and the full count."""
+    found = [a for v in parsed.raw_values(name) for a in parse_address_list(v)]
+    return found[:MAX_ADDRESSES], len(found)
 
 
 def parse_address_list(raw_value: str) -> list[Address]:
@@ -37,7 +55,11 @@ def parse_address_list(raw_value: str) -> list[Address]:
     extra commas or angle brackets into the address list.
     """
     out = []
-    for name, addr in getaddresses([raw_value]):
+    try:
+        pairs = getaddresses([raw_value])
+    except RecursionError:  # deeply nested comments overflow the stdlib parser
+        return []
+    for name, addr in pairs:
         if "@" not in addr:
             continue
         domain = normalize_domain(addr.rpartition("@")[2])
@@ -46,7 +68,10 @@ def parse_address_list(raw_value: str) -> list[Address]:
 
 
 def parse_return_path(raw_value: str) -> Address | None:
-    _, addr = parseaddr(raw_value)
+    try:
+        _, addr = parseaddr(raw_value)
+    except RecursionError:
+        return None
     if "@" not in addr:
         return None  # "<>" is the null sender used by bounces
     domain = normalize_domain(addr.rpartition("@")[2])
@@ -113,12 +138,15 @@ def analyze_headers(parsed: ParsedEmail) -> tuple[dict[str, Any], list[Signal]]:
                 Signal(
                     "header.from.multiple",
                     "The From header lists several addresses.",
-                    {"addresses": [a.address for a in from_addrs]},
+                    {
+                        "count": len(from_addrs),
+                        "addresses": [clip(a.address, MAX_ADDRESS_CHARS) for a in from_addrs[:10]],
+                    },
                 )
             )
     sender = from_addrs[0] if from_addrs else None
 
-    reply_to = [a for v in parsed.raw_values("Reply-To") for a in parse_address_list(v)]
+    reply_to, reply_to_count = _addresses(parsed, "Reply-To")
     rp_values = parsed.raw_values("Return-Path")
     return_path = parse_return_path(rp_values[0]) if rp_values else None
 
@@ -132,24 +160,22 @@ def analyze_headers(parsed: ParsedEmail) -> tuple[dict[str, Any], list[Signal]]:
                     {"domain": sender.domain},
                 )
             )
+        group = SignalGroup(MAX_SIGNAL_EXAMPLES)
         for addr in reply_to:
             if addr.org_domain != sender.org_domain:
-                signals.append(
-                    Signal(
-                        "header.reply_to.domain_mismatch",
-                        "Replies go to a different domain than the sender's.",
-                        {"from_domain": sender.domain, "reply_to": addr.address},
-                    )
+                group.add(
+                    "header.reply_to.domain_mismatch",
+                    "Replies go to a different domain than the sender's.",
+                    {"from_domain": sender.domain, "reply_to": addr.address},
                 )
                 if is_freemail(addr.domain) and not is_freemail(sender.domain):
-                    signals.append(
-                        Signal(
-                            "header.reply_to.freemail",
-                            "Replies go to a free mailbox although the sender is an "
-                            "organisation domain.",
-                            {"reply_to": addr.address},
-                        )
+                    group.add(
+                        "header.reply_to.freemail",
+                        "Replies go to a free mailbox although the sender is an "
+                        "organisation domain.",
+                        {"reply_to": addr.address},
                     )
+        signals.extend(group.signals())
         if return_path and return_path.org_domain != sender.org_domain:
             signals.append(
                 Signal(
@@ -161,12 +187,20 @@ def analyze_headers(parsed: ParsedEmail) -> tuple[dict[str, Any], list[Signal]]:
             )
         signals.extend(_message_id_signals(parsed, sender))
 
+    to, to_count = _addresses(parsed, "To")
+    cc, cc_count = _addresses(parsed, "Cc")
     summary = {
-        "from": [a.to_dict() for a in from_addrs],
+        "from": [a.to_dict() for a in from_addrs[:MAX_ADDRESSES]],
         "reply_to": [a.to_dict() for a in reply_to],
         "return_path": return_path.to_dict() if return_path else None,
-        "to": [a.to_dict() for v in parsed.raw_values("To") for a in parse_address_list(v)],
-        "cc": [a.to_dict() for v in parsed.raw_values("Cc") for a in parse_address_list(v)],
+        "to": [a.to_dict() for a in to],
+        "cc": [a.to_dict() for a in cc],
+        "address_counts": {
+            "from": len(from_addrs),
+            "reply_to": reply_to_count,
+            "to": to_count,
+            "cc": cc_count,
+        },
     }
     return summary, signals
 

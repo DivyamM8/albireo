@@ -1,0 +1,9 @@
+id: PARSE-002
+title: A check could not finish on this email
+description: >-
+  One of the checks failed on malformed content, so its findings are missing. Mail that breaks
+  parsers is a known way to slip past scanners; read the rest of the report with that in mind.
+severity: medium
+score: 20
+when:
+  signal: analysis.check_failed

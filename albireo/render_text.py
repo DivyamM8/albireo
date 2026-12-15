@@ -14,6 +14,18 @@ def _addr(a: dict[str, Any]) -> str:
     return f"{name}<{show(a['address'])}>"
 
 
+ADDRESSES_SHOWN = 20
+
+
+def _addresses(msg: dict[str, Any], field_name: str) -> str:
+    addrs = msg.get(field_name) or []
+    total = (msg.get("address_counts") or {}).get(field_name, len(addrs))
+    text = ", ".join(_addr(a) for a in addrs[:ADDRESSES_SHOWN])
+    if total > ADDRESSES_SHOWN:
+        text += f" ... and {total - ADDRESSES_SHOWN} more"
+    return text
+
+
 def _duration(seconds: float | None) -> str:
     if seconds is None:
         return ""
@@ -95,9 +107,9 @@ def render(report: dict[str, Any]) -> str:
     _verdict(w, report["verdict"])
     w("Message")
     w(f"  Subject      {show(msg['subject'] or '(none)')}")
-    w(f"  From         {', '.join(_addr(a) for a in msg['from']) or '(none)'}")
+    w(f"  From         {_addresses(msg, 'from') or '(none)'}")
     if msg["reply_to"]:
-        w(f"  Reply-To     {', '.join(_addr(a) for a in msg['reply_to'])}")
+        w(f"  Reply-To     {_addresses(msg, 'reply_to')}")
     if msg["return_path"]:
         w(f"  Return-Path  {_addr(msg['return_path'])}")
     w(f"  Date         {show(msg['date'] or '(none)')}")
@@ -120,6 +132,13 @@ def render(report: dict[str, Any]) -> str:
             w(f"  DKIM   {d['result']:<10}{signer}{aligned}".rstrip())
     else:
         w("  DKIM   (not recorded)")
+    if auth.get("dkim_count", 0) > len(auth["dkim"]):
+        w(f"         ... {auth['dkim_count'] - len(auth['dkim'])} more DKIM results not listed")
+    if auth.get("headers_count", 0) > len(auth["headers"]):
+        w(
+            f"  {auth['headers_count']} Authentication-Results headers; the first "
+            f"{len(auth['headers'])} are in the JSON report"
+        )
     dmarc = auth["dmarc"]
     w(f"  DMARC  {dmarc['result']}" if dmarc else "  DMARC  (not recorded)")
     w("")
@@ -145,7 +164,7 @@ def render(report: dict[str, Any]) -> str:
     for p in report["parts"]:
         name = f"  {show(p['filename'])}" if p["filename"] else ""
         size = f"  {p['size']:,} bytes" if p["size"] is not None else ""
-        w(f"  {p['path']:<6} {p['content_type']}{name}{size}")
+        w(f"  {p['path']:<6} {show(p['content_type'])}{name}{size}")
     w("")
 
     attachments = report["attachments"]

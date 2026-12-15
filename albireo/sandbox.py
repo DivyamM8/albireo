@@ -30,7 +30,7 @@ from albireo.errors import AlbireoError, AnalysisFailed, AnalysisTimeout
 
 DEFAULT_TIMEOUT_SECONDS = 60
 DEFAULT_MEMORY_MB = 2048
-MAX_OUTPUT_BYTES = 256 * 1024 * 1024
+MAX_OUTPUT_BYTES = 64 * 1024 * 1024  # largest real reports are a few MB
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +40,8 @@ class SandboxLimits:
 
 
 _ERRORS: dict[str, type[AlbireoError]] = {}
+# What the parent relies on; a result without these is treated as a failure.
+_REPORT_KEYS = frozenset({"evidence", "verdict", "message", "signals", "iocs"})
 
 
 def _error_classes(cls: type[AlbireoError] = AlbireoError) -> dict[str, type[AlbireoError]]:
@@ -85,6 +87,11 @@ def run_analysis(
         out.seek(0)
         raw = out.read(MAX_OUTPUT_BYTES + 1) if size <= MAX_OUTPUT_BYTES else b""
 
+    if size >= MAX_OUTPUT_BYTES:
+        raise AnalysisFailed(
+            f"the analysis result was larger than {MAX_OUTPUT_BYTES // (1024 * 1024)} MiB "
+            "and was discarded; the email looks built to exhaust the analyser"
+        )
     if proc.returncode != 0 or not raw:
         raise AnalysisFailed(
             f"the analysis process stopped unexpectedly (exit code {proc.returncode}); "
@@ -96,13 +103,15 @@ def run_analysis(
     except (ValueError, KeyError, TypeError):
         raise AnalysisFailed("the analysis process returned an unreadable result") from None
 
-    if status == "ok" and isinstance(body, dict):
+    if status == "ok" and isinstance(body, dict) and body.keys() >= _REPORT_KEYS:
         return body
-    if status == "error":
+    if status == "error" and isinstance(body, dict):
         cls = _error_classes().get(str(body.get("type")), AlbireoError)
         raise cls(str(body.get("message")))
     if status == "memory":
         raise AnalysisFailed(
             f"the analysis needed more than {limits.memory_mb} MiB of memory and was stopped"
         )
-    raise AnalysisFailed(f"the analysis failed with an internal error ({body})")
+    if status == "crash" and isinstance(body, str) and body.isidentifier():
+        raise AnalysisFailed(f"the analysis failed with an internal error ({body})")
+    raise AnalysisFailed("the analysis process returned an unexpected result")

@@ -10,13 +10,19 @@ servers' identifiers instead.
 from __future__ import annotations
 
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from typing import Any
 
 from albireo.core.parse import ParsedEmail
 from albireo.domains import normalize_domain, org_domain
 from albireo.limits import Limits
 from albireo.model import Signal
+from albireo.text import clip
+
+# Report limits: a crafted email can repeat these headers hundreds of times.
+MAX_REPORTED_HEADERS = 20
+MAX_PROPERTIES = 20
+MAX_VALUE_CHARS = 255
 
 KNOWN_RESULTS = frozenset(
     {"pass", "fail", "softfail", "neutral", "none", "temperror", "permerror", "policy"}
@@ -33,7 +39,15 @@ class AuthResult:
     properties: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        return {
+            "method": clip(self.method, MAX_VALUE_CHARS),
+            "result": self.result,
+            "reason": clip(self.reason, MAX_VALUE_CHARS),
+            "properties": {
+                clip(k, MAX_VALUE_CHARS): clip(v, MAX_VALUE_CHARS)
+                for k, v in list(self.properties.items())[:MAX_PROPERTIES]
+            },
+        }
 
 
 @dataclass(slots=True)
@@ -46,7 +60,7 @@ class AuthResultsHeader:
     def to_dict(self) -> dict[str, Any]:
         return {
             "position": self.position,
-            "authserv_id": self.authserv_id,
+            "authserv_id": clip(self.authserv_id, MAX_VALUE_CHARS),
             "trusted": self.trusted,
             "results": [r.to_dict() for r in self.results],
         }
@@ -240,8 +254,8 @@ def analyze_auth(
         dkim.append(
             {
                 "result": r.result,
-                "domain": domain,
-                "selector": r.properties.get("header.s"),
+                "domain": clip(domain, MAX_VALUE_CHARS),
+                "selector": clip(r.properties.get("header.s"), MAX_VALUE_CHARS),
                 "aligned": (org_domain(domain) == from_org_domain)
                 if domain and from_org_domain
                 else None,
@@ -249,22 +263,37 @@ def analyze_auth(
         )
     if dkim:
         passing = [d for d in dkim if d["result"] == "pass"]
+        shown = dkim[:MAX_REPORTED_HEADERS]
         if passing:
-            signals.append(Signal("auth.dkim.pass", "A DKIM signature verified.", {"dkim": dkim}))
+            signals.append(
+                Signal(
+                    "auth.dkim.pass",
+                    "A DKIM signature verified.",
+                    {"dkim": shown, "count": len(dkim)},
+                )
+            )
             if not any(d["aligned"] for d in passing):
                 signals.append(
                     Signal(
                         "auth.dkim.unaligned",
                         "DKIM passed only for a domain different from the one in From.",
                         {
-                            "signing_domains": [d["domain"] for d in passing],
+                            "signing_domains": [d["domain"] for d in passing][
+                                :MAX_REPORTED_HEADERS
+                            ],
                             "from_org_domain": from_org_domain,
                         },
                     )
                 )
         else:
             first = dkim[0]["result"]
-            signals.append(Signal(f"auth.dkim.{first}", f"DKIM result: {first}.", {"dkim": dkim}))
+            signals.append(
+                Signal(
+                    f"auth.dkim.{first}",
+                    f"DKIM result: {first}.",
+                    {"dkim": shown, "count": len(dkim)},
+                )
+            )
     elif trusted:
         signals.append(Signal("auth.dkim.absent", "No DKIM result was recorded."))
 
@@ -289,11 +318,14 @@ def analyze_auth(
 
     summary = {
         "basis": basis,
-        "trusted_authserv_ids": sorted({h.authserv_id for h in trusted}),
+        "trusted_authserv_ids": sorted({h.authserv_id for h in trusted})[:MAX_REPORTED_HEADERS],
         "spf": spf,
-        "dkim": dkim,
+        "dkim": dkim[:MAX_REPORTED_HEADERS],
+        "dkim_count": len(dkim),
         "dmarc": dmarc,
-        "headers": [h.to_dict() for h in headers],
+        # The first headers only: a crafted email can carry hundreds of them.
+        "headers": [h.to_dict() for h in headers[:MAX_REPORTED_HEADERS]],
+        "headers_count": len(headers),
     }
     return summary, signals
 

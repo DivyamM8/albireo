@@ -73,17 +73,29 @@ def _duration(seconds: float | None) -> str:
     return f"{sign}{h}h{m:02d}m{s:02d}s" if h else f"{sign}{m}m{s:02d}s" if m else f"{sign}{s}s"
 
 
+ADDRESSES_SHOWN = 20
+
+
+def _addresses(msg: dict[str, Any], field_name: str) -> str:
+    addrs = msg.get(field_name) or []
+    total = (msg.get("address_counts") or {}).get(field_name, len(addrs))
+    text = ", ".join(_addr(a) for a in addrs[:ADDRESSES_SHOWN])
+    if total > ADDRESSES_SHOWN:
+        text += f" ... and {total - ADDRESSES_SHOWN} more"
+    return _cut(text)
+
+
 def _message(msg: dict[str, Any]) -> Section:
     pairs = [
         ("Subject", show(msg["subject"] or "(none)")),
-        ("From", ", ".join(_addr(a) for a in msg["from"]) or "(none)"),
+        ("From", _addresses(msg, "from") or "(none)"),
     ]
     if msg.get("reply_to"):
-        pairs.append(("Reply-To", ", ".join(_addr(a) for a in msg["reply_to"])))
+        pairs.append(("Reply-To", _addresses(msg, "reply_to")))
     if msg.get("return_path"):
         pairs.append(("Return-Path", _addr(msg["return_path"])))
     if msg.get("to"):
-        pairs.append(("To", _cut(", ".join(_addr(a) for a in msg["to"]))))
+        pairs.append(("To", _addresses(msg, "to")))
     pairs += [
         ("Date", show(msg["date"] or "(none)")),
         ("Message-ID", show(msg["message_id"] or "(none)")),
@@ -111,14 +123,18 @@ def _auth(auth: dict[str, Any]) -> Section:
         if d["aligned"] is not None:
             bits.append("aligned" if d["aligned"] else "NOT aligned")
         pairs.append(("DKIM", " ".join(bits)))
+    if auth.get("dkim_count", 0) > len(auth["dkim"]):
+        pairs.append(("", f"... {auth['dkim_count'] - len(auth['dkim'])} more DKIM results"))
     dmarc = auth["dmarc"]
     pairs.append(("DMARC", dmarc["result"] if dmarc else "not recorded"))
     ids = ", ".join(show(i) for i in auth["trusted_authserv_ids"]) or "none"
-    return Section(
-        "Authentication",
-        pairs,
-        notes=[f"Trusted Authentication-Results: {ids} (basis: {auth['basis']})."],
-    )
+    notes = [f"Trusted Authentication-Results: {ids} (basis: {auth['basis']})."]
+    if auth.get("headers_count", 0) > len(auth["headers"]):
+        notes.append(
+            f"The email has {auth['headers_count']} Authentication-Results headers; "
+            f"the first {len(auth['headers'])} are in the JSON report."
+        )
+    return Section("Authentication", pairs, notes=notes)
 
 
 def _route(route: dict[str, Any]) -> Section:
@@ -270,7 +286,7 @@ def _parts(parts: list[dict[str, Any]]) -> Section:
     rows = [
         [
             p["path"],
-            p["content_type"],
+            show(p["content_type"]),
             show(p["filename"]) if p["filename"] else "",
             f"{p['size']:,}" if p["size"] is not None else "",
         ]

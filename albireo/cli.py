@@ -252,6 +252,11 @@ def main(argv: list[str] | None = None) -> int:
     except AlbireoError as exc:
         print(f"albireo: error: {exc}", file=sys.stderr)
         return EXIT_ERROR
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:  # exit 1 means "suspicious": a crash must never look like it
+        print(f"albireo: error: internal error ({type(exc).__name__})", file=sys.stderr)
+        return EXIT_ERROR
 
 
 if __name__ == "__main__":

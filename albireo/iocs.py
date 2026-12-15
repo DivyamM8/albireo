@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from typing import Any
 
 from albireo import __version__
@@ -19,6 +20,7 @@ from albireo.core.received import is_internal
 from albireo.domains import is_freemail, org_domain
 from albireo.text import defang_ip, defang_text
 
+_CLIPPED = re.compile(r"\.\.\.\[\d+ more characters\]$")
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -27,6 +29,8 @@ def extract_iocs(report: dict[str, Any], org_domains: tuple[str, ...] = ()) -> l
     out: dict[tuple[str, str], dict[str, str]] = {}
 
     def add(kind: str, value: str | None, context: str) -> None:
+        if value and _CLIPPED.search(value):
+            return  # shortened for the report: it would match nothing in a blocklist
         if value and (kind, value) not in out:
             out[(kind, value)] = {"type": kind, "value": value, "context": context}
 

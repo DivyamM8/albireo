@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sys
 
@@ -7,7 +8,7 @@ import pytest
 from albireo import sandbox
 from albireo.analysis import AnalysisOptions
 from albireo.limits import Limits
-from albireo.web import WebSettings, create_app
+from albireo.web import ReportStore, WebSettings, create_app
 from tests.corpus.generate import SAMPLES_DIR
 
 SAMPLE = SAMPLES_DIR / "display_name_spoof.eml"
@@ -101,6 +102,17 @@ def test_reports_are_private_to_their_session(tmp_path):
     assert mallory.get(url + "/report.json").status_code == 404
 
 
+def test_404_wording(tmp_path):
+    client = _app(tmp_path).test_client()
+    _token(client)
+    missing_report = client.get("/r/" + "x" * 32).get_data(as_text=True)
+    assert "kept only in memory" in missing_report
+    url = _upload(client, _token(client)).headers["Location"]
+    wrong_kind = client.get(url + "/report.docx")
+    assert wrong_kind.status_code == 404
+    assert "kept only in memory" not in wrong_kind.get_data(as_text=True)
+
+
 def test_csrf_token_required(client):
     _token(client)
     assert _upload(client, "0" * 64).status_code == 400
@@ -128,6 +140,28 @@ def test_cross_site_posts_are_refused(client, headers):
             content_type="multipart/form-data",
         )
     assert response.status_code == 400
+
+
+def test_browser_style_upload_is_accepted(tmp_path):
+    # What Chrome sends for the form on Albireo's own page.
+    client = _app(tmp_path).test_client()
+    page = client.get("/", headers={"Host": "127.0.0.1:8765"}).get_data(as_text=True)
+    token = re.search(r'name="csrf_token" value="([0-9a-f]+)"', page).group(1)
+    origin = "http://127.0.0.1:8765"
+    with open(SAMPLE, "rb") as fh:
+        response = client.post(
+            "/analyze",
+            data={"csrf_token": token, "eml": (fh, "x.eml")},
+            headers={"Host": "127.0.0.1:8765", "Origin": origin, "Sec-Fetch-Site": "same-origin"},
+            content_type="multipart/form-data",
+        )
+    assert response.status_code == 303
+
+
+def test_referrer_policy_keeps_the_origin_header(client):
+    # "no-referrer" makes browsers send "Origin: null", which would block every upload.
+    assert client.get("/").headers["Referrer-Policy"] == "same-origin"
+    assert 'content="same-origin"' in client.get("/").get_data(as_text=True)
 
 
 @pytest.mark.parametrize("host", ["evil.example", "evil.example:8765", "127.0.0.2:8765"])
@@ -190,3 +224,45 @@ def test_upload_name_is_reduced_to_a_base_name(tmp_path):
         )
     page = client.get(response.headers["Location"]).get_data(as_text=True)
     assert "&lt;img src=x&gt;.eml" in page and "<img" not in page and "dir" not in page
+
+
+def _fake_report(name, padding=0):
+    return {
+        "evidence": {"source_name": name},
+        "verdict": {"verdict": "clean"},
+        "pad": os.urandom(padding // 2).hex(),  # compresses to about half
+    }
+
+
+def test_store_round_trip_and_owner_check():
+    store = ReportStore(capacity=5, max_bytes=10_000_000)
+    rid = store.add("alice", _fake_report("a.eml"))
+    assert store.get("alice", rid)["evidence"]["source_name"] == "a.eml"
+    assert store.get("mallory", rid) is None
+    assert store.get("alice", "missing") is None
+    assert [item.name for _, item in store.recent("alice")] == ["a.eml"]
+    assert store.recent("mallory") == []
+
+
+def test_store_count_limit():
+    store = ReportStore(capacity=3, max_bytes=10_000_000)
+    ids = [store.add("s", _fake_report(f"{i}.eml")) for i in range(5)]
+    assert store.size[0] == 3
+    assert store.get("s", ids[0]) is None and store.get("s", ids[1]) is None
+    assert store.get("s", ids[4]) is not None
+
+
+def test_store_byte_budget_evicts_oldest_but_keeps_newest():
+    store = ReportStore(capacity=50, max_bytes=300_000)
+    ids = [store.add("s", _fake_report(f"{i}.eml", padding=400_000)) for i in range(4)]
+    count, held = store.size
+    assert count == 1 and store.get("s", ids[-1]) is not None  # each is about 200 KB compressed
+    small = store.add("s", _fake_report("small.eml"))
+    count, held = store.size
+    assert held <= 300_000 and store.get("s", small) is not None
+
+
+def test_store_names_are_made_safe():
+    store = ReportStore(capacity=5)
+    store.add("s", _fake_report("evil\u202egpj.exe"))
+    assert store.recent("s")[0][1].name == "evil\\u202egpj.exe"

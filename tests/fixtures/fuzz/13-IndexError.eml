@@ -1,0 +1,32 @@
+Received: from mx.recápient.example (localhost [127.0.0.1])
+	by mailstore.recipient.example (Dovecot) with LMTP id LAx01
+	for <reader@recipient.example>; Mon, 15 Jun 2026 10:00:05 +0000
+Authentication-Results: mx.recipient.example; spf=pass smtp.mailfrom=cheap-mailer.example; dkim=none; dmarc=none header.from=cheap-mailer.example
+Received: from mail.cheap-mailer.example (mail.cheap-mailer.example [203.0.113.90])
+	by mx.recipient.example (Postfix) with ESMTPS id Ax01
+	for <reader@recipient.example>; Mon, 15 Jun 2026 10:00:05 +0000
+From: Billing <billing@cheap-mailer.example>
+To: reader@recipient.example
+Subject: Invoice
+Date: Mon, 15 Jun 2026 10:00:01 +0000
+Message-ID: <Ax01@cheap-mailer.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix-boundary"
+
+--mix-boundary
+Content-Type: text/plain; charset="utf-8"
+
+ttached invoice.
+
+--mix-boundary
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_2026.pdf.exe"
+
+TVoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAEFsYmlyZW8gdGVzdCBzdGFuZC1pbi4gVGhpcyBpcyBub3QgYSBwcm9ncmFtLgo=
+
+--mix-boundary
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename*

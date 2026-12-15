@@ -94,8 +94,20 @@ def parse_email(data: bytes, limits: Limits) -> ParsedEmail:
 
     parsed = ParsedEmail(message=msg, raw_headers=capped, limits_hit=limits_hit)
     _walk(msg, "0", 0, parsed, limits)
-    parsed.defects = _collect_defects(msg, limits)
+    parsed.defects = parsed.defects + _collect_defects(msg, limits)
     return parsed
+
+
+def _safe(parsed: ParsedEmail, path: str, what: str, fn: Any, default: Any) -> Any:
+    """Read one property of a MIME part. The standard library's header parser has bugs on
+    crafted input (IndexError, RecursionError...); one bad header must not stop the analysis."""
+    try:
+        return fn()
+    except MemoryError:
+        raise
+    except Exception as exc:
+        parsed.defects.append(f"part {path}: {what} could not be parsed ({type(exc).__name__})")
+        return default
 
 
 def _walk(part: Message, path: str, depth: int, parsed: ParsedEmail, limits: Limits) -> None:
@@ -105,19 +117,17 @@ def _walk(part: Message, path: str, depth: int, parsed: ParsedEmail, limits: Lim
     if depth > limits.max_mime_depth:
         _hit(parsed, "max_mime_depth")
         return
-    try:
-        filename = part.get_filename()
-    except (ValueError, LookupError, UnicodeError):
-        filename = None
+    filename = _safe(parsed, path, "file name", part.get_filename, None)
     size = None
-    content_type = part.get_content_type()
-    disposition = part.get_content_disposition()
+    content_type = _safe(parsed, path, "content type", part.get_content_type, "text/plain")
+    disposition = _safe(parsed, path, "content disposition", part.get_content_disposition, None)
     if not part.is_multipart():
-        payload = part.get_payload(decode=True)
+        payload = _safe(parsed, path, "body", lambda: part.get_payload(decode=True), None)
         if isinstance(payload, bytes):
             size = len(payload)
             if content_type in BODY_TYPES and disposition != "attachment" and not filename:
-                text = _decode_text(payload, part.get_content_charset())
+                charset = _safe(parsed, path, "charset", part.get_content_charset, None)
+                text = _decode_text(payload, charset)
                 truncated = len(text) > limits.max_body_chars
                 if truncated:
                     text = text[: limits.max_body_chars]
@@ -157,7 +167,7 @@ def _decode_text(payload: bytes, charset: str | None) -> str:
     """Decode with the declared charset; unknown or non-text codecs fall back to UTF-8."""
     try:
         return payload.decode(charset or "utf-8", errors="replace")
-    except (LookupError, UnicodeError, TypeError):
+    except (LookupError, UnicodeError, TypeError, ValueError):  # ValueError: NUL in the name
         return payload.decode("utf-8", errors="replace")
 
 

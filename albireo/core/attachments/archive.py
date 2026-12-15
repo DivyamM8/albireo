@@ -100,7 +100,15 @@ def _read_zip_member(
     try:
         with zf.open(info) as fh:
             data = fh.read(allowed + 1)
-    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, OSError, EOFError, zlib.error):
+    except (  # ValueError: a corrupt header offset ("negative seek value")
+        zipfile.BadZipFile,
+        NotImplementedError,
+        RuntimeError,
+        OSError,
+        EOFError,
+        ValueError,
+        zlib.error,
+    ):
         out.errors.append(f"cannot read member {info.filename}")
         return None
     if len(data) > allowed:  # the declared size was a lie
@@ -114,7 +122,7 @@ def decompress_gzip(data: bytes, budget: Budget, out: ArchiveListing) -> bytes |
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as fh:
             inner = fh.read(allowed + 1)
-    except (OSError, EOFError, zlib.error) as exc:
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
         out.errors.append(f"cannot decompress gzip: {type(exc).__name__}")
         budget.remaining += allowed
         return None
@@ -142,6 +150,6 @@ def list_tar(data: bytes, limits: Limits, budget: Budget) -> ArchiveListing:
                 else:
                     out.truncated = True
                 out.members.append(member)
-    except (tarfile.TarError, OSError, EOFError) as exc:
+    except (tarfile.TarError, OSError, EOFError, ValueError, zlib.error) as exc:
         out.errors.append(f"cannot read tar: {type(exc).__name__}")
     return out

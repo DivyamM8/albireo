@@ -70,6 +70,8 @@ def analyze_pdf(data: bytes, limits: Limits) -> PdfFindings:
                 return found
         found.pages = len(reader.pages)
         _structure(reader, found, limits)
+    except MemoryError:
+        raise
     except Exception as exc:  # pypdf raises many types on malformed files
         found.errors.append(f"pypdf could not fully read the file: {type(exc).__name__}")
     return found
@@ -145,5 +147,7 @@ def _structure(reader: PdfReader, found: PdfFindings, limits: Limits) -> None:
                     if len(found.images) >= limits.max_pdf_images:
                         break
                     found.images.append(image.data)
+            except MemoryError:
+                raise
             except Exception:  # unsupported or broken image streams are skipped
                 found.errors.append(f"could not read images on page {index + 1}")

@@ -38,9 +38,22 @@ _LINE = colors.HexColor("#d9dde5")
 _MUTED = colors.HexColor("#5d6677")
 
 
-def pdf_text(value: str) -> str:
-    """Escape for ReportLab markup; non-Latin-1 characters become visible escapes."""
+PDF_CELL_MAX = 2500  # characters after escaping; keeps every table row within a page
+
+
+def pdf_text(value: str, limit: int | None = None) -> str:
+    """Escape for ReportLab markup; non-Latin-1 characters become visible escapes.
+
+    ``limit`` cuts the text *after* escaping: one Cyrillic letter becomes six characters,
+    so a cut made earlier would not keep the row short.
+    """
     safe = "".join(ch if ord(ch) <= 0xFF else f"\\u{ord(ch):04x}" for ch in value)
+    if limit is not None and len(safe) > limit:
+        cut = limit - 1
+        start = safe.rfind("\\u", max(0, cut - 5), cut)
+        if start != -1 and start + 6 > cut:  # the cut would split an escape: cut before it
+            cut = start
+        safe = safe[:cut] + "\u2026"
     safe = safe.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     return safe.replace("\n", "<br/>")
 
@@ -75,8 +88,8 @@ def _table(
     weights = widths or [1.0] * len(headers)
     col_widths = [avail * w / sum(weights) for w in weights]
     data = [[Paragraph(pdf_text(h), st["head"]) for h in headers]]
-    data += [[Paragraph(pdf_text(c), st["cell"]) for c in row] for row in rows]
-    table = Table(data, colWidths=col_widths, repeatRows=1)
+    data += [[Paragraph(pdf_text(c, PDF_CELL_MAX), st["cell"]) for c in row] for row in rows]
+    table = Table(data, colWidths=col_widths, repeatRows=1, splitInRow=1)
     table.setStyle(
         TableStyle(
             [
@@ -93,9 +106,10 @@ def _table(
 
 def _pairs(pairs: list[tuple[str, str]], avail: float, st: dict[str, ParagraphStyle]) -> Table:
     data = [
-        [Paragraph(pdf_text(k), st["muted"]), Paragraph(pdf_text(v), st["cell"])] for k, v in pairs
+        [Paragraph(pdf_text(k), st["muted"]), Paragraph(pdf_text(v, PDF_CELL_MAX), st["cell"])]
+        for k, v in pairs
     ]
-    table = Table(data, colWidths=[avail * 0.18, avail * 0.82])
+    table = Table(data, colWidths=[avail * 0.18, avail * 0.82], splitInRow=1)
     table.setStyle(
         TableStyle(
             [

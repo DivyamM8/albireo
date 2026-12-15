@@ -17,6 +17,7 @@ import json
 import re
 import secrets
 import threading
+import zlib
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -39,6 +40,7 @@ from albireo.sandbox import SandboxLimits, run_analysis
 from albireo.text import defang_report, safe_display
 
 SESSION_COOKIE = "albireo_session"
+DEFAULT_STORE_BYTES = 256 * MIB  # compressed reports kept in memory
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 _REPORT_ID = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
 
@@ -50,7 +52,9 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": CSP,
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
-    "Referrer-Policy": "no-referrer",
+    # Not "no-referrer": with it, browsers send "Origin: null" on form posts, which the
+    # cross-site check below must refuse. same-origin never sends anything to other sites.
+    "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store",
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
@@ -73,30 +77,57 @@ class WebSettings:
     sandbox: SandboxLimits = field(default_factory=SandboxLimits)
     port: int = 8765
     max_reports: int = 50
+    max_store_bytes: int = DEFAULT_STORE_BYTES
     max_concurrent: int = 2
 
 
 @dataclass(slots=True)
 class _Stored:
     owner: str
-    report: dict[str, Any]
+    blob: bytes  # the report as zlib-compressed JSON: small, and its size is exact
+    name: str
+    verdict: str
     created: datetime
 
 
 class ReportStore:
-    """The most recent reports, in memory, each readable only by its own session."""
+    """The most recent reports, in memory, each readable only by its own session.
 
-    def __init__(self, capacity: int) -> None:
+    Reports are kept compressed, within a count limit and a byte budget; the oldest go
+    first. The newest report is always kept, even if it alone exceeds the budget.
+    """
+
+    def __init__(self, capacity: int, max_bytes: int = DEFAULT_STORE_BYTES) -> None:
         self._capacity = capacity
+        self._max_bytes = max_bytes
         self._items: OrderedDict[str, _Stored] = OrderedDict()
+        self._bytes = 0
         self._lock = threading.Lock()
+
+    @property
+    def size(self) -> tuple[int, int]:
+        """(number of reports, compressed bytes held)"""
+        with self._lock:
+            return len(self._items), self._bytes
 
     def add(self, owner: str, report: dict[str, Any]) -> str:
         report_id = secrets.token_urlsafe(24)
+        blob = zlib.compress(json.dumps(report, ensure_ascii=True).encode("ascii"), 6)
+        item = _Stored(
+            owner,
+            blob,
+            safe_display(report["evidence"]["source_name"], 80),
+            report["verdict"]["verdict"],
+            datetime.now(UTC),
+        )
         with self._lock:
-            self._items[report_id] = _Stored(owner, report, datetime.now(UTC))
-            while len(self._items) > self._capacity:
-                self._items.popitem(last=False)
+            self._items[report_id] = item
+            self._bytes += len(blob)
+            while len(self._items) > 1 and (
+                len(self._items) > self._capacity or self._bytes > self._max_bytes
+            ):
+                _, old = self._items.popitem(last=False)
+                self._bytes -= len(old.blob)
         return report_id
 
     def get(self, owner: str, report_id: str) -> dict[str, Any] | None:
@@ -104,7 +135,7 @@ class ReportStore:
             item = self._items.get(report_id)
         if item is None or not hmac.compare_digest(item.owner, owner):
             return None
-        return item.report
+        return json.loads(zlib.decompress(item.blob))
 
     def recent(self, owner: str, limit: int = 10) -> list[tuple[str, _Stored]]:
         with self._lock:
@@ -128,7 +159,7 @@ def create_app(settings: WebSettings) -> Flask:
         SEND_FILE_MAX_AGE_DEFAULT=0,
     )
     secret = secrets.token_bytes(32)  # per server run: tokens die with the server
-    store = ReportStore(settings.max_reports)
+    store = ReportStore(settings.max_reports, settings.max_store_bytes)
     slots = threading.BoundedSemaphore(settings.max_concurrent)
     allowed_hosts = {h for name in LOOPBACK_HOSTS for h in (name, f"{name}:{settings.port}")}
     allowed_origins = {f"http://{h}" for h in allowed_hosts}
@@ -160,7 +191,8 @@ def create_app(settings: WebSettings) -> Flask:
     def http_error(exc: HTTPException) -> Response:
         if isinstance(exc, RequestEntityTooLarge):
             return error(413, "File too large", f"The limit is {max_bytes // MIB} MB.")
-        return error(exc.code or 500, exc.name, "")
+        message = exc.description if exc.description != type(exc).description else ""
+        return error(exc.code or 500, exc.name, message or "")
 
     @app.get("/")
     def index() -> Response:
@@ -168,8 +200,8 @@ def create_app(settings: WebSettings) -> Flask:
         recent = [
             {
                 "id": rid,
-                "name": safe_display(item.report["evidence"]["source_name"], 80),
-                "verdict": item.report["verdict"]["verdict"],
+                "name": item.name,
+                "verdict": item.verdict,
                 "when": item.created.strftime("%H:%M:%S UTC"),
             }
             for rid, item in store.recent(session)
@@ -231,7 +263,11 @@ def create_app(settings: WebSettings) -> Flask:
         session = session_id()
         report = store.get(session, report_id) if session and _REPORT_ID.match(report_id) else None
         if report is None:
-            abort(404)
+            abort(
+                404,
+                description="This report does not exist. Reports are kept only in memory, "
+                "for the browser session that created them, and are gone when the server stops.",
+            )
         return report
 
     @app.get("/r/<report_id>")

@@ -49,7 +49,7 @@ include = ["albireo*"]
 [tool.setuptools.package-data]
 "albireo.data" = ["*.json"]
 "albireo.rules" = ["*.yaml"]
-"albireo" = ["templates/*.html", "static/*.css"]
+"albireo" = ["templates/*.html", "static/*.css", "static/*.svg"]
 
 [tool.ruff]
 line-length = 100

@@ -31,3 +31,7 @@ class AnalysisTimeout(AlbireoError):
 
 class AnalysisFailed(AlbireoError):
     """The analysis process ran out of memory or stopped unexpectedly."""
+
+
+class ReportTooLarge(AlbireoError):
+    """The report cannot be brought under the size limit."""
