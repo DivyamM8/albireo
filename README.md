@@ -1,4 +1,9 @@
-# Albireo
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo-light.svg" alt="Albireo" height="100">
+  </picture>
+</h1>
 
 A local, explainable phishing email analyser. Give it a suspicious `.eml` file and it tells you what it
 found, why it matters, and the evidence behind each finding. Everything runs on your machine.
