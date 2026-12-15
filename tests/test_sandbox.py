@@ -1,3 +1,4 @@
+import subprocess
 import sys
 
 import pytest
@@ -38,9 +39,24 @@ def test_timeout(monkeypatch):
         run_analysis(*_sample(), AnalysisOptions(), SandboxLimits(timeout_seconds=1))
 
 
-def test_memory_cap():
-    with pytest.raises(AnalysisFailed, match="memory"):
-        run_analysis(*_sample(), AnalysisOptions(), SandboxLimits(memory_mb=100))
+@pytest.mark.skipif(sys.platform != "linux", reason="RLIMIT_AS is enforced on Linux")
+def test_worker_caps_its_memory():
+    code = (
+        "from albireo.worker import _cap\n"
+        "_cap(200, 10, 1 << 20)\n"
+        "try:\n"
+        "    b = bytearray(1 << 30)\n"
+        "except MemoryError:\n"
+        "    raise SystemExit(7)\n"
+    )
+    result = subprocess.run([sys.executable, "-I", "-c", code], check=False)  # noqa: S603
+    assert result.returncode == 7
+
+
+def test_out_of_memory_is_reported(monkeypatch):
+    _fake_worker(monkeypatch, 'print(\'{"status": "memory", "body": null}\')')
+    with pytest.raises(AnalysisFailed, match="more than 512 MiB"):
+        run_analysis(*_sample(), AnalysisOptions(), SandboxLimits(memory_mb=512))
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,9 @@
 import json
+import sys
 
 import pytest
 
+from albireo import cli, sandbox
 from albireo.cli import main
 from tests.corpus.generate import SAMPLES_DIR
 
@@ -172,10 +174,27 @@ def test_unwritable_output_is_an_error(tmp_path, capsys):
     assert "cannot write" in capsys.readouterr().err
 
 
-def test_analysis_limits_reach_the_sandbox(capsys):
-    sample = str(SAMPLES_DIR / "office_macros.eml")
-    assert main(["analyze", sample, "--no-store", "--max-memory-mb", "100"]) == 2
-    assert "memory" in capsys.readouterr().err
+def test_analysis_limits_reach_the_sandbox(monkeypatch, capsys):
+    seen = {}
+    real = sandbox.run_analysis
+
+    def spy(data, evidence, options, limits):
+        seen["limits"] = limits
+        return real(data, evidence, options, limits)
+
+    monkeypatch.setattr(cli, "run_analysis", spy)
+    sample = str(SAMPLES_DIR / "auth_fail.eml")
+    args = ["analyze", sample, "--no-store", "--max-memory-mb", "700", "--timeout", "9"]
+    assert main(args) == 3
+    assert seen["limits"] == sandbox.SandboxLimits(timeout_seconds=9, memory_mb=700)
+
+
+def test_sandbox_failure_is_an_error(monkeypatch, capsys):
+    monkeypatch.setattr(
+        sandbox, "_command", lambda: [sys.executable, "-I", "-c", "import sys; sys.exit(9)"]
+    )
+    assert main(["analyze", str(SAMPLES_DIR / "auth_fail.eml"), "--no-store"]) == 2
+    assert "stopped unexpectedly" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("port", ["80", "70000", "x"])
